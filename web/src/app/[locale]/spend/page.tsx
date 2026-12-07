@@ -36,11 +36,11 @@ const ProgressBar = ({ total, spent }: { total: number; spent: number }) => {
           style={{ width: `${percentage}%` }}
         />
       </div>
-      <div className="flex justify-between mt-2 text-sm">
-        <span className="text-gray-600">
+      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 mt-2 text-sm">
+        <span className="text-gray-600 whitespace-nowrap">
           {t("totalSpent")}: <span className="font-semibold">NPR {spent.toLocaleString()}</span>
         </span>
-        <span className="text-gray-600">
+        <span className="text-gray-600 whitespace-nowrap">
           {t("totalAmount")}: <span className="font-semibold">NPR {total.toLocaleString()}</span>
         </span>
       </div>
@@ -60,9 +60,9 @@ const Header: React.FC<HeaderProps> = ({ budget, spent, isModalOpen, setModalOpe
   const t = useTranslations("Translations");
 
   return (
-    <div className="w-full bg-white shadow-md rounded-b-lg pt-6 pb-4">
-      <div className="px-6 md:px-8">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-start mb-4">
+    <div className="w-full bg-white shadow-md rounded-b-lg pt-4 md:pt-6 pb-3 md:pb-4">
+      <div className="px-4 md:px-8">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-start mb-2 md:mb-4">
           <div className="flex items-center">
               <Image
                 src="/binod-header.jpg"
@@ -70,10 +70,10 @@ const Header: React.FC<HeaderProps> = ({ budget, spent, isModalOpen, setModalOpe
                 width={64}
                 height={64}
                 object-fit="cover"
-                className="w-16 h-16 rounded-md shadow-lg"
+                className="w-12 h-12 md:w-16 md:h-16 rounded-md shadow-lg"
               />
               <div className="ml-4">
-            <h1 className="text-3xl font-extrabold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500">
+            <h1 className="text-2xl md:text-3xl font-extrabold leading-tight text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500">
               {t("spendBinodTitle")}
             </h1>
             <p className="text-gray-600 mt-1 max-w-2xl">{t("spendBinodDescription")}</p>
@@ -81,12 +81,12 @@ const Header: React.FC<HeaderProps> = ({ budget, spent, isModalOpen, setModalOpe
           </div>
           <Link
             href="/about-binod"
-            className="mt-2 underline md:mt-0 text-xs rounded-lg transition-colors text-gray-800 hover:text-blue-600"
+            className="mt-2 underline md:mt-0 md:ml-4 shrink-0 text-xs rounded-lg transition-colors text-gray-800 hover:text-blue-600"
           >
             {t("aboutBinod")}
           </Link>
         </div>
-        <div className="mt-4">
+        <div className="mt-2 md:mt-4">
           <ProgressBar total={budget} spent={spent} />
         </div>
       </div>
@@ -150,8 +150,10 @@ export default function Home() {
   const totalSpent = spent;
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-[2fr,1fr] h-screen px-1 md:px-16 gap-4 py-4">
-      <div className="flex flex-col h-screen">
+    // The whole page scrolls (no inner scroll box): the budget box sticks under the
+    // navbar and the receipt sticks beside the products, each only as tall as needed.
+    <div className="grid grid-cols-1 lg:grid-cols-[2fr,1fr] items-start max-w-7xl mx-auto w-full px-3 md:px-8 gap-6 py-6">
+      <div className="flex flex-col min-w-0">
         {/* Sticks just below the navbar (its height is --nav-height, set by NavBar) and
             stays under it, so the navbar and its menus are never covered. */}
         <div className="sticky top-[var(--nav-height,0px)] z-40 bg-white">
@@ -167,7 +169,7 @@ export default function Home() {
         </div>
 
         <div
-          className="grid gap-4 mt-4 pb-12 overflow-y-auto flex-grow"
+          className="grid gap-4 mt-4 pb-4"
           style={{
             gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))",
           }}
@@ -184,8 +186,8 @@ export default function Home() {
           ))}
         </div>
       </div>
-      <div className="md:block hidden p-6 bg-white rounded-lg shadow-lg sticky top-5 h-screen overflow-y-auto">
-        <div className="flex flex-col h-full">
+      <div className="lg:block hidden p-6 bg-white rounded-xl border border-gray-100 shadow-lg sticky top-[calc(var(--nav-height,0px)+1rem)] max-h-[calc(100vh-var(--nav-height,0px)-2rem)] overflow-y-auto">
+        <div className="flex flex-col">
           <SocialShare 
             summaryRef={purchasesRef} 
             totalSpent={totalSpent}
@@ -194,7 +196,7 @@ export default function Home() {
             buttonType="primary"
             className="mb-4"
           />
-          <div className="flex flex-col h-full">
+          <div className="flex flex-col">
             <div className="py-6 mb-4 border-b-2 border-gray-600 border-dashed">
               <h1 className="text-3xl mb-4 font-bold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500">
                 {t("receipt")}
@@ -204,7 +206,7 @@ export default function Home() {
                 <span className="text-blue-600">NPR {totalSpent.toLocaleString()}</span>
               </p>
             </div>
-            <div className="overflow-y-auto flex-grow max-h-screen" ref={purchasesRef}>
+            <div ref={purchasesRef}>
               {Object.keys(purchases).length === 0 ? (
                 <p className="text-gray-500">{t("noPurchases")}</p>
               ) : (
@@ -229,7 +231,7 @@ export default function Home() {
       <GameButton
         onClick={() => setReceiptModalOpen(true)}
         type="neutral"
-        className="fixed bottom-4 right-4 md:hidden shadow-lg"
+        className="fixed bottom-4 right-4 lg:hidden shadow-lg"
       >
         {t("viewReceipt")}
       </GameButton>

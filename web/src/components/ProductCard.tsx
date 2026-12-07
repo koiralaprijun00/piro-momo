@@ -23,7 +23,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, quantity, onBuy, onS
   const handleBuy = useCallback(() => onBuy(product), [product, onBuy])
 
   return (
-    <div className="border rounded p-4 transition-transform duration-300 shadow-sm grid grid-rows-[auto,1fr,auto] gap-4">
+    <div className="bg-white border border-gray-200 rounded-xl p-4 transition-shadow duration-300 shadow-sm hover:shadow-md grid grid-rows-[auto,1fr,auto] gap-4">
       {/* Image Section */}
       <div className="relative h-48 rounded-xl overflow-hidden">
         {product.image
@@ -50,7 +50,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, quantity, onBuy, onS
           onClick={handleSell}
           disabled={quantity === 0}
           aria-label={`Sell ${product.name}`}
-          className={`text-sm font-medium rounded-md px-4 py-1 transition duration-300 flex items-center justify-center ${quantity === 0
+          className={`text-sm font-medium rounded-md px-2 py-1.5 whitespace-nowrap transition duration-300 flex items-center justify-center ${quantity === 0
             ? "bg-gray-200 text-gray-500 cursor-default"
             : "bg-red-500 hover:bg-red-600 text-white"}`}
         >
@@ -66,7 +66,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product, quantity, onBuy, onS
         <button
           onClick={handleBuy}
           aria-label={`Buy ${product.name}`}
-          className="text-sm font-medium rounded-md px-4 py-1 transition duration-300 flex items-center justify-center bg-green-500 hover:bg-green-600 text-white"
+          className="text-sm font-medium rounded-md px-2 py-1.5 whitespace-nowrap transition duration-300 flex items-center justify-center bg-green-500 hover:bg-green-600 text-white"
         >
           <span>+ Buy</span>
         </button>
