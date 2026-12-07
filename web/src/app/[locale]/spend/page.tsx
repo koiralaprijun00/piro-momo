@@ -152,7 +152,9 @@ export default function Home() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-[2fr,1fr] h-screen px-1 md:px-16 gap-4 py-4">
       <div className="flex flex-col h-screen">
-        <div className="sticky top-0 z-50 bg-white">
+        {/* Sticks just below the navbar (its height is --nav-height, set by NavBar) and
+            stays under it, so the navbar and its menus are never covered. */}
+        <div className="sticky top-[var(--nav-height,0px)] z-40 bg-white">
           <Header
             budget={budget}
             spent={spent}
