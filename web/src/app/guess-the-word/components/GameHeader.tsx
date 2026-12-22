@@ -21,9 +21,9 @@ export const GameHeader: React.FC = () => {
     <div className="w-full max-w-2xl bg-gradient-to-br from-blue-500 via-purple-500 to-pink-400 rounded-2xl shadow-2xl p-1">
       <div className="bg-gradient-to-br from-blue-500 via-purple-500 to-pink-400 rounded-xl p-6 flex flex-col gap-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-x-4 gap-y-3">
-          <h1 className="text-2xl font-bold text-white text-left mb-2">
+          <h2 className="text-2xl font-bold text-white text-left mb-2">
             Jhole Nepali Shabda
-          </h1>
+          </h2>
           <div className="flex flex-col items-start gap-x-4 gap-y-2 sm:flex-row sm:gap-3">
             <div className="flex items-center gap-2 text-xs text-white">
               <Clock className="w-4 h-4" />

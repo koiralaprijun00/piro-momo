@@ -264,9 +264,9 @@ const [fullName, setFullName] = useState('');
               {/* Main Game Card */}
               <div className="bg-gradient-to-br from-blue-600 to-red-500 p-1 rounded-xl shadow-lg mb-6">
                 <div className="box-border px-4 py-8 text-white">
-                  <h1 className="text-xl sm:text-2xl md:text-3xl font-bold">
+                  <h2 className="text-xl sm:text-2xl md:text-3xl font-bold">
                     {t('wouldYouRather.questionPrefix') || 'Would you rather...'}
-                  </h1>
+                  </h2>
                   <p className="text-base sm:text-lg">
                     {t('wouldYouRather.description') || 'Pick a Nepali scenario and see how your choice stacks up!'}
                   </p>

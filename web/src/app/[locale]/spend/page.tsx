@@ -198,9 +198,9 @@ export default function Home() {
           />
           <div className="flex flex-col">
             <div className="py-6 mb-4 border-b-2 border-gray-600 border-dashed">
-              <h1 className="text-3xl mb-4 font-bold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500">
+              <h2 className="text-3xl mb-4 font-bold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500">
                 {t("receipt")}
-              </h1>
+              </h2>
               <p className="flex justify-between text-xl font-bold text-right">
                 <span className="block text-gray-600">{t("totalSpent")}:</span>
                 <span className="text-blue-600">NPR {totalSpent.toLocaleString()}</span>
@@ -248,9 +248,9 @@ export default function Home() {
                 X
               </button>
               <div className="py-6 mb-4 border-b-2 border-gray-600 border-dashed">
-                <h1 className="text-3xl mb-4 font-bold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500">
+                <h2 className="text-3xl mb-4 font-bold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500">
                   {t("receipt")}
-                </h1>
+                </h2>
                 <p className="flex justify-between text-xl font-bold text-right">
                   <span className="block text-gray-600">{t("totalSpent")}:</span>
                   <span className="text-blue-600">NPR {totalSpent.toLocaleString()}</span>

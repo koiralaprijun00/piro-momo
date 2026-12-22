@@ -447,9 +447,9 @@ export default function GuessTempleGame() {
               {/* Main Game Card */}
               <div className="bg-gradient-to-br from-blue-600 to-purple-500 p-1 rounded-xl shadow-lg mb-4">
                 <div className="box-border px-4 py-6 text-white">
-                  <h1 className="text-xl sm:text-2xl md:text-3xl font-bold">
+                  <h2 className="text-xl sm:text-2xl md:text-3xl font-bold">
                     {t('guessTemple.title', { defaultValue: 'Guess the Temple' })}
-                  </h1>
+                  </h2>
                   <p className="text-base sm:text-lg">
                     {t('guessTemple.description', { defaultValue: 'Test your knowledge of Nepali temples and sacred sites!' })}
                   </p>

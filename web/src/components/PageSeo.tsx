@@ -20,6 +20,11 @@ function JsonLd({ data }: { data: object }) {
 const HOME_NAME: Record<SiteLocale, string> = { en: 'Home', np: 'गृहपृष्ठ' };
 const RELATED_HEADING: Record<SiteLocale, string> = { en: 'You might also like', np: 'यी पनि खेल्नुहोस्' };
 
+// Keep a single accessible title across responsive panels, loading and game states.
+export function GameHeading({ path, locale }: { path: string; locale: string }) {
+  return <h1 className="sr-only">{PAGE_SEO[path][locale === 'np' ? 'np' : 'en'].title}</h1>;
+}
+
 export default function PageSeo({ path, locale: localeParam, isGame = true }: { path: string; locale: string; isGame?: boolean }) {
   const locale: SiteLocale = localeParam === 'np' ? 'np' : 'en';
   const page = PAGE_SEO[path]?.[locale];

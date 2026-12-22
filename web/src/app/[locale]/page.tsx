@@ -180,6 +180,18 @@ export default function HomePage() {
         </div>
       </div>
 
+      <footer className="flex flex-wrap justify-center gap-x-5 gap-y-2 px-4 pb-8 text-sm text-gray-600 dark:text-gray-300">
+        <Link className="hover:underline" href="/about">
+          {language === 'np' ? 'पिरोमोमोको बारेमा' : 'About Piromomo'}
+        </Link>
+        <Link className="hover:underline" href="/privacy">
+          {language === 'np' ? 'गोपनीयता नीति' : 'Privacy policy'}
+        </Link>
+        <Link className="hover:underline" href="/delete-account">
+          {language === 'np' ? 'खाता मेटाउनुहोस्' : 'Delete account'}
+        </Link>
+      </footer>
+
       {/* Lazy load Feedback Button */}
       <Suspense fallback={null}>
         <FeedbackButton />

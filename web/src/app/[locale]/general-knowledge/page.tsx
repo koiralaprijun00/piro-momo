@@ -216,9 +216,9 @@ export default function NepalGKQuiz() {
             <div className="hidden md:block md:w-1/3 space-y-6">
               <div className="bg-white rounded-xl shadow-lg p-6">
                 <div className="mb-8">
-                  <h1 className="text-3xl font-bold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500 mb-2">
+                  <p className="text-3xl font-bold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500 mb-2">
                     {safeT("nepalGk.title", "Nepal GK Quiz")}
-                  </h1>
+                  </p>
                   <p className="text-left text-gray-600">
                     {safeT("nepalGk.description", "Test your knowledge about Nepal!")}
                   </p>
@@ -263,9 +263,9 @@ export default function NepalGKQuiz() {
               <div className="bg-gradient-to-br from-blue-600 to-red-500 p-1 rounded-xl shadow-lg">
               <div className={`rounded-lg p-3 md:p-6 ${feedbackState.isAnswered && currentQuestionIndex === shuffledQuestions.length - 1 ? 'bg-gray-50' : 'bg-white'}`}>
                   <div className="md:hidden mb-6">
-                  <h1 className="text-xl md:text-2xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500 mb-2">
+                  <p className="text-xl md:text-2xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500 mb-2">
                       {safeT("nepalGk.title", "Nepal GK Quiz")}
-                    </h1>
+                    </p>
 
                     <div className="mb-6">
   <h2 className="text-sm mb-2">{safeT("nepalGk.categories", "Categories")}</h2>

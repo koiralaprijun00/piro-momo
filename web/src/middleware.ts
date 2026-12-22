@@ -25,6 +25,15 @@ export default function middleware(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
+  // The old facts page covered Binod's wealth. Keep its aliases in the same language.
+  const facts = request.nextUrl.pathname.match(/^\/(?:(en|np)\/)?facts$/);
+  if (facts) {
+    const url = request.nextUrl.clone();
+    const locale = facts[1] ?? (request.cookies.get('NEXT_LOCALE')?.value === 'np' ? 'np' : 'en');
+    url.pathname = `/${locale}/about-binod`;
+    return NextResponse.redirect(url, 301);
+  }
+
   const response = intlMiddleware(request);
 
   // Add security headers

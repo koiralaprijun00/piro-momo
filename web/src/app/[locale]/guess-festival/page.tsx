@@ -325,18 +325,18 @@ export default function Home() {
 
         <div className="flex-1 px-4 py-8 pb-16 md:pb-8">
           <div className="md:hidden mb-6">
-            <h1 className="text-2xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500">
+            <p className="text-2xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500">
               {t("games.guessFestival.title")}
-            </h1>
+            </p>
           </div>
 
           <div className="flex flex-col md:flex-row gap-6 max-w-5xl mx-auto">
             <div className="hidden md:block md:w-1/3 space-y-6">
               <div className="bg-white rounded-xl shadow-lg p-6">
                 <div className="mb-8">
-                  <h1 className="text-3xl font-bold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500 mb-2">
+                  <p className="text-3xl font-bold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500 mb-2">
                     {t("games.guessFestival.title")}
-                  </h1>
+                  </p>
                   <p className="text-left text-gray-600">{t("games.guessFestival.description")}</p>
                 </div>
 

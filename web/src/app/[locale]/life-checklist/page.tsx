@@ -120,9 +120,9 @@ export default function NepalChecklistPage() {
             <div className="hidden md:block md:w-1/3 space-y-6 sticky top-8">
               <div className="bg-white rounded-xl shadow-lg p-6">
                 <div className="mb-8">
-                  <h1 className="text-3xl font-bold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500 mb-2">
+                  <p className="text-3xl font-bold text-left bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500 mb-2">
                     {safeT(mainT, 'nepalChecklist.navbarTitle', 'Nepal Life Checklist')}
-                  </h1>
+                  </p>
                   <p className="text-left text-gray-600">
                     {safeT(mainT, 'nepalChecklist.subtitle', 'Track your journey in Nepal')}
                   </p>
@@ -178,9 +178,9 @@ export default function NepalChecklistPage() {
                 <div className="bg-white rounded-lg p-4 md:p-6 max-h-[calc(100vh-4rem)] overflow-y-auto">
                   {/* Mobile header */}
                   <div className="md:hidden mb-6">
-                    <h1 className="text-2xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500 mb-2">
+                    <p className="text-2xl font-bold text-center bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-red-500 mb-2">
                       {safeT(mainT, 'nepalChecklist.navbarTitle', 'Nepal Life Checklist')}
-                    </h1>
+                    </p>
                     <div className="w-full max-w-3xl mx-auto">
                       <p className="text-lg mb-2 text-center">
                         {safeT(mainT, 'nepalChecklist.completionText', '{completed} / {total} ({percent}%)', { 
