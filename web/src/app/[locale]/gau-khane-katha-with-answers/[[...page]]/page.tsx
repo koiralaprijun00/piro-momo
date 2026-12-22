@@ -87,7 +87,7 @@ export default async function RiddlesWithAnswersPage({ params }: { params: Param
   if (!data || page === null) notFound();
 
   const showAds = locale === 'en' && page === 1;
-  const mobileSlot = process.env.RIDDLE_MOBILE_AD_SLOT?.trim();
+  const mobileSlot = process.env.RIDDLE_MOBILE_AD_SLOT?.trim() ?? '3422316083';
   const t = COPY[locale];
   const number = (i: number) => (locale === 'np' ? nepaliDigits(i) : String(i));
 
@@ -119,7 +119,7 @@ export default async function RiddlesWithAnswersPage({ params }: { params: Param
                   </details>
                 </li>
                 {showAds && i === 9 && mobileSlot && /^\d+$/.test(mobileSlot) && (
-                  <li role="presentation">
+                  <li role="presentation" className="hidden min-[340px]:block xl:hidden">
                     <RiddleMobileAd slot={mobileSlot} />
                   </li>
                 )}

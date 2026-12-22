@@ -38,7 +38,7 @@ function Placement({ slot, width, height, className }: Placement) {
     <aside aria-label="Advertisement" className={className}>
       <p className="mb-2 text-center text-xs text-gray-500">Advertisement</p>
       <ins ref={ref} style={{ display: 'block', width, height }}
-        data-ad-client="ca-pub-4708248697764153" data-ad-slot={slot}
+        data-ad-client="ca-pub-4708248697764153" data-ad-slot={slot} data-full-width-responsive="false"
         data-adtest={process.env.NODE_ENV === 'development' ? 'on' : undefined}
       />
     </aside>
