@@ -1,0 +1,34 @@
+# Piromomo
+
+> Piromomo offers free browser games, quizzes and study guides about Nepal in English and Nepali. Players can play without creating an account.
+
+## Start here
+
+- [English games](https://piromomo.com/en): Browse the game collection.
+- [नेपाली खेलहरू](https://piromomo.com/np): नेपाली भाषामा खेल र प्रश्नोत्तरी छान्नुहोस्।
+
+## Riddles
+
+- [Riddles with answers](https://piromomo.com/en/gau-khane-katha-with-answers): English riddles with expandable answers and Nepali vocabulary.
+- [गाउँखाने कथा उत्तरसहित](https://piromomo.com/np/gau-khane-katha-with-answers): A separate collection of Nepali riddles and answers.
+- [Play Gau Khane Katha](https://piromomo.com/en/gau-khane-katha): Guess the answer to each clue.
+
+## Study guides and tools
+
+- [Nepal GK questions](https://piromomo.com/en/nepal-gk-questions): General knowledge questions and answers by topic.
+- [Districts of Nepal](https://piromomo.com/en/districts-of-nepal): All 77 districts grouped by province.
+- [Kings of Nepal](https://piromomo.com/en/kings-of-nepal/about): A chronology of Shah kings.
+- [Nepali date converter](https://piromomo.com/en/date-converter): Convert between Bikram Sambat and Gregorian dates.
+
+## Games
+
+- [Nepal GK quiz](https://piromomo.com/en/general-knowledge): Practise multiple-choice questions.
+- [Name the districts](https://piromomo.com/en/name-districts): Identify districts by their outlines.
+- [Guess the word](https://piromomo.com/en/guess-the-word): Practise Nepali vocabulary.
+- [Spend Binod Chaudhary's Money](https://piromomo.com/en/spend): Explore a simulated budget.
+
+## Optional
+
+- [About Piromomo](https://piromomo.com/en/about): Project background and contact details.
+- [Privacy policy](https://piromomo.com/en/privacy): Data use and account settings.
+- [Sitemap](https://piromomo.com/sitemap.xml): Full public URL inventory.
