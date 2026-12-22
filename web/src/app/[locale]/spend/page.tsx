@@ -1,5 +1,6 @@
 "use client";
 
+import { useGameAnalytics } from '@/lib/gameAnalytics';
 import React, { useState, useRef } from "react";
 import ProductCard from '@/components/ProductCard';
 import SocialShare from '@/components/SocialShare';
@@ -104,6 +105,7 @@ export default function Home() {
 
   const t = useTranslations("Translations");
   const locale = useLocale(); // Get current locale (en or np)
+  const analytics = useGameAnalytics('spend');
   const purchasesRef = useRef<HTMLDivElement>(null);
 
   // Load products based on the current locale
@@ -111,6 +113,7 @@ export default function Home() {
 
   const handleBuy = (product: Product) => {
     if (spent + product.price <= budget) {
+      analytics.start('budget');
       setSpent((prevSpent) => prevSpent + product.price);
       setPurchases((prevPurchases) => ({
         ...prevPurchases,
@@ -137,6 +140,7 @@ export default function Home() {
     const newSpent = spent + difference * product.price;
 
     if (newSpent <= budget && newQuantity >= 0) {
+      if (difference > 0) analytics.start('budget');
       setSpent(newSpent);
       setPurchases((prevPurchases) => ({
         ...prevPurchases,
@@ -229,7 +233,10 @@ export default function Home() {
         </div>
       </div>
       <GameButton
-        onClick={() => setReceiptModalOpen(true)}
+        onClick={() => {
+          analytics.viewReceipt();
+          setReceiptModalOpen(true);
+        }}
         type="neutral"
         className="fixed bottom-4 right-4 lg:hidden shadow-lg"
       >

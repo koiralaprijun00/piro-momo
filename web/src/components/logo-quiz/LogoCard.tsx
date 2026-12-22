@@ -65,6 +65,8 @@ const LogoCard: React.FC<LogoCardProps> = ({
           type="text"
           autoComplete="off"
           inputMode="text"
+          enterKeyHint="done"
+          aria-label={placeholder}
           value={answer}
           onChange={(e) => onInputChange(e.target.value)}
           onKeyDown={onKeyDown}

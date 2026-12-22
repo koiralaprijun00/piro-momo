@@ -261,12 +261,12 @@ export const useWordSelection = () => {
         title: "Session Complete!", 
         description: "You've reviewed all available words for this game mode." 
       });
-      actions.endSession();
+      actions.endSession(state.knownWords);
       return;
     }
 
     actions.setCurrentWord(nextWord);
-  }, [srSystem, actions, toast]);
+  }, [srSystem, actions, toast, state.knownWords]);
 
   return selectNextWord;
 };

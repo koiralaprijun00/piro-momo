@@ -57,6 +57,9 @@ export const GameSetupDialog: React.FC = () => { // Renamed component
       <DialogContentNoClose 
         style={{
           maxWidth: 500,
+          maxHeight: 'calc(100dvh - 2rem)',
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
           background: 'linear-gradient(to bottom right, #3b82f6, #a21caf, #f472b6)',
           borderRadius: 16,
           boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)',

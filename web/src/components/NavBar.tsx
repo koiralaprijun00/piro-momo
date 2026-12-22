@@ -129,8 +129,8 @@ const Navbar = () => {
         { href: "/mandir-chineu", label: t('games.guessTemple.title') },
         { href: "/gau-khane-katha", label: t('RiddlesGame.title')},
         { href: "/date-converter", label: t('nepaliDateConverterTitle') || 'Date Converter' },
-        { href: "/life-checklist", label: t('nepalChecklist.navbarTitle') }
-        // Add more games as needed
+        { href: "/life-checklist", label: t('nepalChecklist.navbarTitle') },
+        { href: "/guess-the-word", label: isNepali ? 'शब्द चिन्नुहोस्' : 'Guess the Word' },
     ];
 
     // All links for mobile menu

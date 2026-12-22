@@ -2,7 +2,6 @@ import "../globals.css";
 import NavBar from '@/components/NavBar';
 import { NextIntlClientProvider } from 'next-intl';
 import { SpeedInsights } from "@vercel/speed-insights/next"
-import Script from "next/script";
 import { AuthProvider } from '@/context/AuthContext';
 import { pageMetadata } from '@/lib/seo';
 import { SiteJsonLd } from '@/components/PageSeo';
@@ -82,26 +81,6 @@ export default async function LocaleLayout({
   return (
     <NextIntlClientProvider locale={resolvedLocale} messages={messages}>
       <AuthProvider>
-        {/* AdSense Script - Updated to use a more compatible approach */}
-        <Script
-          id="adsbygoogle-init"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (adsbygoogle = window.adsbygoogle || []).push({
-                google_ad_client: "ca-pub-4708248697764153",
-                enable_page_level_ads: true
-              });
-            `
-          }}
-        />
-        <Script
-          id="adsbygoogle-js"
-          strategy="afterInteractive"
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"
-          crossOrigin="anonymous"
-        />
         <SiteJsonLd locale={resolvedLocale} />
         <NavBar />
         {children}

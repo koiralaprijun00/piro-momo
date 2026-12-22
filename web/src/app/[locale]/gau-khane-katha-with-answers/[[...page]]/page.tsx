@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+import { RiddleMobileAd, RiddleSideAds } from '@/components/RiddleAds';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Link } from '@/i18n/navigation';
@@ -58,11 +60,20 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { locale: localeParam, page: segments } = await params;
   const locale = toLocale(localeParam);
   const page = parsePage(segments);
-  if (page === null || !riddlesOnPage(locale, page)) return {};
+  const data = page === null ? null : riddlesOnPage(locale, page);
+  if (!data || page === null) return { alternates: null, robots: { index: false } };
+  const first = data.start + 1;
+  const last = data.start + data.riddles.length;
+  const sample = data.riddles[0].question;
+  const clue = sample.length > 80 ? sample.slice(0, 80).replace(/\s+\S*$/, '') + '…' : sample;
+  const description = locale === 'np'
+    ? `गाउँखाने कथा ${nepaliDigits(first)}–${nepaliDigits(last)} उत्तरसहित। पहिलो प्रश्न — ${clue}`
+    : `Riddles ${first}–${last} with answers. Try the first clue before revealing the answer — ${clue}`;
   const suffix = page > 1 ? (locale === 'np' ? ` – पृष्ठ ${nepaliDigits(page)}` : ` – Page ${page}`) : '';
   return buildPageMetadata('/gau-khane-katha-with-answers', locale, {
     urlPath: riddlePagePath(page),
     titleSuffix: suffix,
+    description: page > 1 ? description : undefined,
     // The English and Nepali lists are different riddles, so only page 1 pairs up.
     hreflang: page === 1,
   });
@@ -75,11 +86,14 @@ export default async function RiddlesWithAnswersPage({ params }: { params: Param
   const data = page === null ? null : riddlesOnPage(locale, page);
   if (!data || page === null) notFound();
 
+  const showAds = locale === 'en' && page === 1;
+  const mobileSlot = process.env.RIDDLE_MOBILE_AD_SLOT?.trim();
   const t = COPY[locale];
   const number = (i: number) => (locale === 'np' ? nepaliDigits(i) : String(i));
 
   return (
-    <>
+    <div className="relative mx-auto max-w-[1320px]">
+      {showAds && <RiddleSideAds />}
       <ContentPage
         title={page > 1 ? `${t.title} – ${t.page(page, data.pages)}` : t.title}
         intro={page === 1 ? [...t.intro] : []}
@@ -90,19 +104,26 @@ export default async function RiddlesWithAnswersPage({ params }: { params: Param
           {data.riddles.map((riddle, i) => {
             const translation = locale === 'np' ? riddle.answerEn : riddle.answerNp;
             return (
-              <li key={riddle.id} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-                <details>
-                  <summary className="cursor-pointer list-none">
-                    <span className="mr-2 font-semibold text-blue-700">{number(data.start + i + 1)}.</span>
-                    <span className="text-gray-900">{riddle.question}</span>
-                    <span className="ml-2 text-sm text-blue-600 underline">{t.show}</span>
-                  </summary>
-                  <p className="mt-3 rounded-lg bg-green-50 px-3 py-2 font-medium text-green-800">
-                    {riddle.answer}
-                    {translation ? <span className="font-normal text-green-700"> ({translation})</span> : null}
-                  </p>
-                </details>
-              </li>
+              <Fragment key={riddle.id}>
+                <li className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                  <details>
+                    <summary className="cursor-pointer list-none">
+                      <span className="mr-2 font-semibold text-blue-700">{number(data.start + i + 1)}.</span>
+                      <span className="text-gray-900">{riddle.question}</span>
+                      <span className="ml-2 text-sm text-blue-600 underline">{t.show}</span>
+                    </summary>
+                    <p className="mt-3 rounded-lg bg-green-50 px-3 py-2 font-medium text-green-800">
+                      {riddle.answer}
+                      {translation ? <span className="font-normal text-green-700"> ({translation})</span> : null}
+                    </p>
+                  </details>
+                </li>
+                {showAds && i === 9 && mobileSlot && /^\d+$/.test(mobileSlot) && (
+                  <li role="presentation">
+                    <RiddleMobileAd slot={mobileSlot} />
+                  </li>
+                )}
+              </Fragment>
             );
           })}
         </ol>
@@ -139,7 +160,7 @@ export default async function RiddlesWithAnswersPage({ params }: { params: Param
           </p>
         )}
       </ContentPage>
-      {page === 1 && <PageSeo path="/gau-khane-katha-with-answers" locale={locale} isGame={false} />}
-    </>
+      <PageSeo path="/gau-khane-katha-with-answers" locale={locale} isGame={false} pageNumber={page > 1 ? page : undefined} />
+    </div>
   );
 }

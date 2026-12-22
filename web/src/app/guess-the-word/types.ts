@@ -70,7 +70,7 @@ export interface GameActions {
   setClientMounted: (mounted: boolean) => void;
   setLoading: (loading: boolean) => void;
   showEndSessionConfirm: (show: boolean) => void;
-  endSession: () => void;
+  endSession: (completedScore?: number) => void;
   resetWordState: () => void;
   setTotalWords: (count: number) => void;
   incrementKnownWords: () => void;

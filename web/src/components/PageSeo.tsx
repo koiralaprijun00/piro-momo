@@ -11,7 +11,7 @@ import { HTML_LANG, SITE_URL, type SiteLocale } from '@/lib/site';
  * without running the game's JavaScript.
  */
 
-function JsonLd({ data }: { data: object }) {
+export function JsonLd({ data }: { data: object }) {
   // Escape "<" so text in the data can't close the script tag.
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: json }} />;
@@ -25,12 +25,24 @@ export function GameHeading({ path, locale }: { path: string; locale: string }) 
   return <h1 className="sr-only">{PAGE_SEO[path][locale === 'np' ? 'np' : 'en'].title}</h1>;
 }
 
-export default function PageSeo({ path, locale: localeParam, isGame = true }: { path: string; locale: string; isGame?: boolean }) {
+export default function PageSeo({ path, locale: localeParam, isGame = true, pageNumber }: { pageNumber?: number; path: string; locale: string; isGame?: boolean }) {
   const locale: SiteLocale = localeParam === 'np' ? 'np' : 'en';
   const page = PAGE_SEO[path]?.[locale];
   if (!page) return null;
 
   const url = `${SITE_URL}/${locale}${path}`;
+  if (pageNumber) {
+    const label = locale === 'np' ? 'पृष्ठ' : 'Page';
+    return <JsonLd data={{
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: HOME_NAME[locale], item: `${SITE_URL}/${locale}` },
+        { '@type': 'ListItem', position: 2, name: page.title, item: url },
+        { '@type': 'ListItem', position: 3, name: `${label} ${pageNumber}`, item: `${url}/${pageNumber}` },
+      ],
+    }} />;
+  }
   const about = ABOUT_COPY[path]?.[locale];
   const related = (RELATED[path] ?? []).filter((p) => PAGE_SEO[p]);
 
@@ -46,7 +58,7 @@ export default function PageSeo({ path, locale: localeParam, isGame = true }: { 
   // A free browser game. No ratings or reviews: there are no real reviews to show.
   const webApp = {
     '@context': 'https://schema.org',
-    '@type': 'WebApplication',
+    '@type': path === '/date-converter' ? 'WebApplication' : ['VideoGame', 'WebApplication'],
     name: page.title,
     description: page.description,
     url,

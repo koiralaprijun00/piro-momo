@@ -10,9 +10,9 @@ export default {
     extend: {
       fontFamily: {
        phudu: ['Phudu', 'sans-serif'],
-        dmSans: ['DM Sans', 'sans-serif'],
+        dmSans: ['DM Sans Variable', 'sans-serif'],
         sourceSans3: ['Source Sans 3', 'sans-serif'],
-        lora: ['Lora', 'serif'],
+        lora: ['Lora Variable', 'serif'],
         rozha: ['Rozha One', 'serif'],
         inkqua: ['Inknut Antiqua', 'serif'],
         capso:['Caprasimo','serif']

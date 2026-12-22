@@ -1,6 +1,8 @@
 // Locale-aware Link: '/spend' becomes '/en/spend' or '/np/spend' (no redirect).
 import { Link } from '@/i18n/navigation';
 import Image from 'next/image';
+import { SITE_URL } from '@/lib/site';
+import { JsonLd } from '@/components/PageSeo';
 import FeedbackButton from '@/components/FeedbackButton';
 import { useTranslations, useLocale } from 'next-intl';
 import dynamic from 'next/dynamic';
@@ -191,6 +193,17 @@ export default function HomePage() {
           {language === 'np' ? 'खाता मेटाउनुहोस्' : 'Delete account'}
         </Link>
       </footer>
+
+      <JsonLd data={{
+        '@context': 'https://schema.org',
+        '@type': 'ItemList',
+        itemListElement: cards.map((card, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          name: t(card.titleKey),
+          url: `${SITE_URL}/${language}${card.href}`,
+        })),
+      }} />
 
       {/* Lazy load Feedback Button */}
       <Suspense fallback={null}>

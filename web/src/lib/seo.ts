@@ -278,7 +278,14 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
 };
 
-const OG_IMAGE = { url: `${SITE_URL}/momo.png`, width: 800, height: 600, alt: 'Piromomo – fun Nepali games' };
+const SHARE_CARDS: Record<string, string> = {
+  '': 'home',
+  '/gau-khane-katha-with-answers': 'riddle-answers',
+  '/kings-of-nepal/about': 'kings-history',
+  '/privacy': 'home',
+  '/delete-account': 'home',
+  '/about': 'home',
+};
 
 function isLocale(value: string): value is SiteLocale {
   return (LOCALES as readonly string[]).includes(value);
@@ -300,6 +307,7 @@ interface PageMetadataOptions {
   urlPath?: string;
   /** Added to the title, e.g. ' – Page 2'. */
   titleSuffix?: string;
+  description?: string;
   /** Set false when the other language has no matching page (e.g. page 5 of a list). */
   hreflang?: boolean;
 }
@@ -308,12 +316,20 @@ interface PageMetadataOptions {
 export function buildPageMetadata(path: string, localeParam: string, options: PageMetadataOptions = {}): Metadata {
   const locale: SiteLocale = isLocale(localeParam) ? localeParam : 'en';
   const base = PAGE_SEO[path]?.[locale] ?? PAGE_SEO[''][locale];
-  const copy = { ...base, title: `${base.title}${options.titleSuffix ?? ''}` };
+  const copy = { description: options.description ?? base.description, title: `${base.title}${options.titleSuffix ?? ''}` };
   const urlPath = options.urlPath ?? path;
+  const card = SHARE_CARDS[path] ?? path.slice(1);
+  const image = {
+    url: `${SITE_URL}/share/${card}.png`,
+    width: 1200,
+    height: 630,
+    alt: card === 'home' ? PAGE_SEO[''][locale].title : base.title,
+  };
   return {
     // `absolute` so nested layouts can't drop the brand suffix.
     title: { absolute: `${copy.title} | Piromomo` },
     description: copy.description,
+    robots: { 'max-image-preview': 'large' },
     alternates:
       options.hreflang === false ? { canonical: `/${locale}${urlPath}` } : alternatesFor(urlPath, locale),
     openGraph: {
@@ -323,13 +339,13 @@ export function buildPageMetadata(path: string, localeParam: string, options: Pa
       siteName: 'Piromomo',
       locale: locale === 'np' ? 'ne_NP' : 'en_US',
       type: 'website',
-      images: [OG_IMAGE],
+      images: [image],
     },
     twitter: {
       card: 'summary_large_image',
       title: copy.title,
       description: copy.description,
-      images: [OG_IMAGE.url],
+      images: [image.url],
     },
   };
 }

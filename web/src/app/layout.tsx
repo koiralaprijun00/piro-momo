@@ -1,3 +1,9 @@
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/dm-sans/wght-italic.css';
+import '@fontsource-variable/lora';
+import '@fontsource-variable/rubik';
+import '@fontsource/rozha-one/400.css';
+import '@fontsource/caprasimo/400.css';
 import "./globals.css";
 import { Metadata } from "next";
 import { Analytics } from '@vercel/analytics/next';
@@ -58,23 +64,16 @@ export default async function RootLayout({
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <meta name="google" content="notranslate" />
-        <link
-          rel="preload"
-          href="/spend-money.png"
-          as="image"
-          type="image/png"
-          fetchPriority="high"
-        />
         <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://googleads.g.doubleclick.net" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         <link rel="dns-prefetch" href="https://www.google-analytics.com" />
         <Script
-          id="adsbygoogle-init"
+          id="adsbygoogle-js"
           async
           src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4708248697764153`}
-          strategy="lazyOnload"
+          strategy="afterInteractive"
           crossOrigin="anonymous"
         />
       </head>

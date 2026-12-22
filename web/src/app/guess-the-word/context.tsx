@@ -1,5 +1,6 @@
 "use client";
 
+import { useGameAnalytics } from '@/lib/gameAnalytics';
 import React, { createContext, useContext, useReducer, useMemo, useEffect } from 'react';
 import type { GameState, GameActions, WordDifficulty } from './types';
 import { gameReducer, initialGameState } from './reducer'; // Updated path
@@ -34,6 +35,7 @@ interface GameStateProviderProps {
 }
 
 export const GameStateProvider: React.FC<GameStateProviderProps> = ({ children }) => {
+  const analytics = useGameAnalytics('guess-the-word');
   const [state, dispatch] = useReducer(gameReducer, initialGameState);
   
   const { sessionData, updateSessionData, resetSessionData } = useSessionPersistence();
@@ -42,6 +44,7 @@ export const GameStateProvider: React.FC<GameStateProviderProps> = ({ children }
 
   const actions = useMemo<GameActions>(() => ({
     startSession: (duration: number, difficulty) => {
+      analytics.start(difficulty);
       const totalWordCount = getTotalWordCountForDifficulty(difficulty);
       dispatch({ type: 'START_SESSION', payload: { duration, difficulty } });
       dispatch({ type: 'SET_TOTAL_WORDS', payload: { count: totalWordCount } });
@@ -74,7 +77,9 @@ export const GameStateProvider: React.FC<GameStateProviderProps> = ({ children }
     showEndSessionConfirm: (show: boolean) => {
       dispatch({ type: 'SHOW_END_SESSION_CONFIRM', payload: { show } });
     },
-    endSession: () => {
+    endSession: (completedScore) => {
+      if (completedScore === undefined) analytics.reset();
+      else analytics.complete(completedScore);
       dispatch({ type: 'END_SESSION' });
     },
     resetWordState: () => {
@@ -89,7 +94,7 @@ export const GameStateProvider: React.FC<GameStateProviderProps> = ({ children }
     incrementUnknownWords: () => {
       dispatch({ type: 'INCREMENT_UNKNOWN_WORDS' });
     },
-  }), [dispatch]);
+  }), [dispatch, analytics]);
 
   useEffect(() => {
     actions.setClientMounted(true);

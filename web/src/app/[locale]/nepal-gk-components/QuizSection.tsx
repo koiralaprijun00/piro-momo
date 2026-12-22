@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { FiCheck, FiX, FiArrowRight } from 'react-icons/fi';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Question } from '../general-knowledge/page';
+import type { Question } from '../general-knowledge/NepalGKQuiz';
 
 interface QuizSectionProps {
   currentQuestion: Question;
