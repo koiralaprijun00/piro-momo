@@ -63,7 +63,7 @@ export default function FirstOfNepalQuiz({ locale }: FirstOfNepalQuizProps) {
   // Function to generate random quiz questions
   const generateRandomQuestions = useCallback(() => {
     // Get all items from translations
-    const items = Object.keys(t.raw('items'));
+    const items = Object.keys(t.raw('items')).filter((key) => t.raw(`items.${key}`).quiz !== false);
     
     // Create quiz questions from the items
     const allQuestions: QuizQuestion[] = items.map((itemKey) => {
@@ -73,8 +73,8 @@ export default function FirstOfNepalQuiz({ locale }: FirstOfNepalQuizProps) {
 
       return {
         question: locale === 'en' 
-          ? `Who was the first ${category.toLowerCase()} of Nepal?`
-          : `नेपालको पहिलो ${category.toLowerCase()} को हुन्?`,
+          ? `Name Nepal's first: ${category}`
+          : `नेपालको पहिलो: ${category}। नाम लेख्नुहोस्।`,
         correctAnswer: name
       };
     });

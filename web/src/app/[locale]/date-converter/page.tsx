@@ -1,936 +1,201 @@
-'use client';
-
-import { useState, useEffect, useMemo, useCallback } from 'react';
-import NepaliDate from 'nepali-date-converter';
 import AdSenseGoogle from '@/components/AdSenseGoogle';
-import { motion } from 'framer-motion';
-import CustomDropdown from '@/components/ui/CustomDropdown';
-import { useTranslations } from 'next-intl';
+import { JsonLd } from '@/components/PageSeo';
+import { Link } from '@/i18n/navigation';
+import { getTranslations } from 'next-intl/server';
+import DateConverter, { TodayCard } from './DateConverter';
+import {
+  BS_MONTHS, LAST_CONFIRMED_BS_YEAR, convertDate, dayBounds, fullDate, kathmanduDate, nepaliDigits, numericDate, shortDate,
+  type CalendarDate,
+} from './calendar';
 
-// Define interfaces
-interface DateState {
-  year: string;
-  month: string;
-  day: string;
-}
+// Rendered per request: the page shows today's date.
+export const dynamic = 'force-dynamic';
 
-type Conversion = { key: string } & (
-  | { status: 'converting' }
-  | { status: 'done'; result: ConversionResult }
-  | { status: 'failed'; message: string }
-);
+const COPY = {
+  en: {
+    howTitle: 'How to convert a date',
+    how: [
+      ['BS to AD (Nepali to English)', 'Choose “Nepali to English”, then pick the Nepali year, month and day. The English date and weekday appear straight away.'],
+      ['AD to BS (English to Nepali)', 'Choose “English to Nepali”, then pick the English year, month and day. The Nepali date and weekday appear straight away.'],
+      ['Copy the result', 'Press “Copy date” to copy the converted date as year-month-day, ready to paste into a form or message.'],
+    ],
+    monthsTitle: (y: string) => `Nepali months and English dates in ${y} BS`,
+    monthsIntro: 'Nepali months start in the middle of an English month. These are the exact dates for this Nepali year; they can shift by a day in other years.',
+    monthsHead: ['#', 'Nepali month', 'English dates', 'Days'],
+    examplesTitle: 'Examples',
+    examplesHead: ['Example', 'Nepali date (BS)', 'English date (AD)'],
+    examples: ['New Year 2082 BS', 'New Year 2083 BS', 'Birthday in 2050 BS', '1 January 2000 AD', 'Constitution Day 2072 BS'],
+    faqTitle: 'Questions about Nepali dates',
+    faq: [
+      ['How many years ahead is the Nepali calendar?', 'Bikram Sambat (BS) is 57 years ahead of AD from the Nepali New Year in mid-April to the end of December, and 56 years ahead from January to mid-April. For example, April 14, 2026 was the first day of 2083 BS.'],
+      ['Can I just add 56 years and 8 months?', 'That gives a rough answer only. Nepali months have 29 to 32 days and the lengths change from year to year, so an exact date needs a calendar table. This converter uses one.'],
+      ['Which dates can I convert?', 'Nepali dates from 1 Baisakh 2000 to the end of Chaitra 2090 BS, which is April 14, 1943 to April 13, 2034 AD.'],
+      ['How accurate is it?', 'We checked every date in the range converts both ways to the same day, and compared the month lengths with a second published table. The two agree for 2000 to 2083 BS, except that dates in Jestha 2062 differ by one day. From 2084 BS the official calendar is not yet fixed, so treat those dates as provisional.'],
+      ['Can I use the result on official documents?', 'Check it against your citizenship certificate, passport or birth certificate first. The date printed on your document is the one that counts.'],
+    ],
+    moreTitle: 'More about the Nepali year',
+    more: [['/guess-festival', 'Guess Nepali festivals from Dashain to Holi'], ['/kings-of-nepal/about', 'Kings of Nepal with reign dates in BS and AD'], ['/nepal-gk-questions', 'Nepal general knowledge questions']],
+  },
+  np: {
+    howTitle: 'मिति कसरी रूपान्तरण गर्ने',
+    how: [
+      ['वि.सं. बाट ई.सं. (नेपालीबाट अंग्रेजी)', '“नेपालीबाट अंग्रेजी” छानेर नेपाली वर्ष, महिना र दिन राख्नुहोस्। अंग्रेजी मिति र बार तुरुन्तै देखिन्छ।'],
+      ['ई.सं. बाट वि.सं. (अंग्रेजीबाट नेपाली)', '“अंग्रेजीबाट नेपाली” छानेर अंग्रेजी वर्ष, महिना र दिन राख्नुहोस्। नेपाली मिति र बार तुरुन्तै देखिन्छ।'],
+      ['मिति कपी गर्ने', '“मिति कपी गर्नुहोस्” थिचेपछि मिति वर्ष-महिना-दिन क्रममा कपी हुन्छ। फारम वा सन्देशमा टाँस्न सकिन्छ।'],
+    ],
+    monthsTitle: (y: string) => `वि.सं. ${y} का नेपाली महिना र अंग्रेजी मिति`,
+    monthsIntro: 'नेपाली महिना अंग्रेजी महिनाको बीचतिर सुरु हुन्छ। यी यसै वर्षका ठ्याक्कै मिति हुन्; अरू वर्षमा एक दिन तलमाथि हुन सक्छ।',
+    monthsHead: ['#', 'नेपाली महिना', 'अंग्रेजी मिति', 'दिन'],
+    examplesTitle: 'उदाहरण',
+    examplesHead: ['उदाहरण', 'नेपाली मिति (वि.सं.)', 'अंग्रेजी मिति (ई.सं.)'],
+    examples: ['नयाँ वर्ष २०८२', 'नयाँ वर्ष २०८३', 'वि.सं. २०५० को जन्मदिन', 'सन् २००० जनवरी १', 'संविधान दिवस २०७२'],
+    faqTitle: 'नेपाली मितिबारे प्रश्नहरू',
+    faq: [
+      ['नेपाली पात्रो अंग्रेजीभन्दा कति वर्ष अगाडि छ?', 'वैशाखदेखि डिसेम्बरको अन्त्यसम्म विक्रम सम्वत् ५७ वर्ष अगाडि हुन्छ, र जनवरीदेखि चैतको अन्त्यसम्म ५६ वर्ष। जस्तै, सन् २०२६ अप्रिल १४ मा वि.सं. २०८३ सुरु भयो।'],
+      ['५६ वर्ष ८ महिना जोडे पुग्छ?', 'त्यसले अन्दाजी मिति मात्र दिन्छ। नेपाली महिना २९ देखि ३२ दिनसम्मका हुन्छन् र हरेक वर्ष फरक पर्छन्। ठ्याक्कै मितिका लागि पात्रोको तालिका चाहिन्छ, यहाँ त्यही प्रयोग भएको छ।'],
+      ['कुन मितिसम्म रूपान्तरण गर्न सकिन्छ?', 'वि.सं. २००० वैशाख १ देखि २०९० चैतको अन्त्यसम्म, अर्थात् सन् १९४३ अप्रिल १४ देखि २०३४ अप्रिल १३ सम्म।'],
+      ['यो कत्तिको सही छ?', 'सबै मिति दुवैतर्फ रूपान्तरण गर्दा उही दिन आउँछ भनेर जाँचिएको छ, र महिनाका दिन अर्को प्रकाशित तालिकासँग दाँजिएको छ। वि.सं. २००० देखि २०८३ सम्म दुवै मिल्छन्, २०६२ जेठका मितिमा मात्र एक दिनको फरक छ। २०८४ देखिको आधिकारिक पात्रो तय नभएकाले ती मिति अस्थायी हुन्।'],
+      ['सरकारी कागजातमा प्रयोग गर्न मिल्छ?', 'पहिले नागरिकता, राहदानी वा जन्मदर्ताको मितिसँग भिडाउनुहोस्। कागजातमा लेखिएको मिति नै मान्य हुन्छ।'],
+    ],
+    moreTitle: 'नेपाली वर्षबारे थप',
+    more: [['/guess-festival', 'दशैंदेखि होलीसम्मका चाडपर्व चिन्नुहोस्'], ['/kings-of-nepal/about', 'नेपालका राजा र उनीहरूको शासनकाल'], ['/nepal-gk-questions', 'नेपाल सामान्य ज्ञान प्रश्नोत्तर']],
+  },
+};
 
-interface DropdownOption {
-  id: string;
-  name: string;
-}
+// Converted by the same code as the tool, so the examples can't disagree with it.
+const EXAMPLES: [CalendarDate, boolean][] = [
+  [{ year: 2082, month: 1, day: 1 }, true],
+  [{ year: 2083, month: 1, day: 1 }, true],
+  [{ year: 2050, month: 5, day: 15 }, true],
+  [{ year: 2000, month: 1, day: 1 }, false],
+  [{ year: 2072, month: 6, day: 3 }, true],
+];
 
-interface ConversionResult {
-  success: boolean;
-  date?: string;
-  formattedDate?: string;
-  error?: string;
-}
+const cell = 'px-3 py-2';
 
-interface ConversionHistoryItem {
-  id: string;
-  from: string;
-  to: string;
-  timestamp: number;
-}
-
-// Custom hooks
-function useDateConverter() {
-  const t = useTranslations('Translations.dateConverter');
-  
-  // Constants for date ranges
-  const ENGLISH_MIN_YEAR = 1943;
-  const ENGLISH_MAX_YEAR = 2033;
-  const NEPALI_MIN_YEAR = 2000;
-  const NEPALI_MAX_YEAR = 2090;
-
-  // Helper function to safely parse a date
-  const safeParseDate = (dateStr: string): Date | null => {
-    try {
-      const date = new Date(dateStr);
-      return isNaN(date.getTime()) ? null : date;
-    } catch {
-      return null;
-    }
-  };
-
-  // Helper function to validate date input
-  const validateDateInput = (
-    date: DateState,
-    minYear: number,
-    maxYear: number,
-    isNepali: boolean
-  ): { isValid: boolean; error?: string } => {
-    const { year, month, day } = date;
-
-    if (!year || !month || !day) {
-      return { isValid: false, error: t('allFieldsRequired') };
-    }
-
-    const yearNum = parseInt(year);
-    const monthNum = parseInt(month);
-    const dayNum = parseInt(day);
-
-    if (yearNum < minYear || yearNum > maxYear) {
-      return {
-        isValid: false,
-        error: t('dateRangeError', {
-          startDate: minYear.toString(),
-          endDate: maxYear.toString(),
-        }),
-      };
-    }
-
-    if (monthNum < 1 || monthNum > 12) {
-      return { isValid: false, error: t('invalidDate') };
-    }
-
-    const maxDays = isNepali
-      ? getDaysInMonth(yearNum, monthNum, true)
-      : getDaysInMonth(yearNum, monthNum, false);
-    if (dayNum < 1 || dayNum > maxDays) {
-      return { isValid: false, error: t('invalidDate') };
-    }
-
-    return { isValid: true };
-  };
-
-  // Helper function to get days in a month
-  const getDaysInMonth = (year: number, month: number, isNepali: boolean): number => {
-    if (!year || !month) {
-      return 30;
-    }
-
-    if (isNepali) {
-      try {
-        const nepDate = new NepaliDate(year, month - 1, 1);
-        return (nepDate as any).calendarData[year][month - 1];
-      } catch {
-        return 30;
-      }
-    } else {
-      return new Date(year, month, 0).getDate();
-    }
-  };
-
-  // Nepali to English conversion
-  const nepaliToEnglish = (nepaliDate: DateState): ConversionResult => {
-    const validation = validateDateInput(nepaliDate, NEPALI_MIN_YEAR, NEPALI_MAX_YEAR, true);
-    if (!validation.isValid) {
-      return { success: false, error: validation.error };
-    }
-
-    const year = parseInt(nepaliDate.year);
-    const month = parseInt(nepaliDate.month);
-    const day = parseInt(nepaliDate.day);
-
-    try {
-      const nDate = new NepaliDate(year, month - 1, day);
-      const engDate = nDate.toJsDate();
-
-      if (!engDate || isNaN(engDate.getTime())) {
-        return { success: false, error: t('invalidDate') };
-      }
-
-      const result = engDate.toISOString().split('T')[0];
-      const engYear = engDate.getFullYear();
-
-      if (engYear < ENGLISH_MIN_YEAR || engYear > ENGLISH_MAX_YEAR) {
-        return {
-          success: false,
-          error: t('conversionRangeError', {
-            startDate: `${ENGLISH_MIN_YEAR}-01-01`,
-            endDate: `${ENGLISH_MAX_YEAR}-12-31`,
-          })
-        };
-      }
-
-      return {
-        success: true,
-        date: result,
-        formattedDate: engDate.toLocaleDateString('en-US', {
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        }),
-      };
-    } catch (error) {
-      return { 
-        success: false, 
-        error: error instanceof Error ? error.message : t('conversionError')
-      };
-    }
-  };
-
-  // English to Nepali conversion
-  const englishToNepali = (englishDate: DateState): ConversionResult => {
-    const validation = validateDateInput(englishDate, ENGLISH_MIN_YEAR, ENGLISH_MAX_YEAR, false);
-    if (!validation.isValid) {
-      return { success: false, error: validation.error };
-    }
-
-    const dateStr = `${englishDate.year}-${englishDate.month}-${englishDate.day}`;
-    const date = safeParseDate(dateStr);
-
-    if (!date) {
-      return { success: false, error: t('invalidDate') };
-    }
-
-    try {
-      const nepaliDateObj = new NepaliDate(date);
-      const result = nepaliDateObj.format('YYYY-MM-DD');
-      const nepaliYear = parseInt(result.split('-')[0]);
-
-      if (nepaliYear < NEPALI_MIN_YEAR || nepaliYear > NEPALI_MAX_YEAR) {
-        return {
-          success: false,
-          error: t('conversionRangeError', {
-            startDate: `${NEPALI_MIN_YEAR}/01/01`,
-            endDate: `${NEPALI_MAX_YEAR}/12/30`,
-          })
-        };
-      }
-
-      return {
-        success: true,
-        date: result,
-        formattedDate: nepaliDateObj.format('DD MMMM, YYYY'),
-      };
-    } catch (error) {
-      return { 
-        success: false, 
-        error: error instanceof Error ? error.message : t('conversionError')
-      };
-    }
-  };
-
-  return {
-    ENGLISH_MIN_YEAR,
-    ENGLISH_MAX_YEAR,
-    NEPALI_MIN_YEAR,
-    NEPALI_MAX_YEAR,
-    getDaysInMonth,
-    validateDateInput,
-    nepaliToEnglish,
-    englishToNepali
-  };
-}
-
-// Date Selector Component
-interface DateSelectorProps {
-  isNepali: boolean;
-  dateState: DateState;
-  setDateState: React.Dispatch<React.SetStateAction<DateState>>;
-  yearOptions: DropdownOption[];
-  monthOptions: DropdownOption[];
-  getDayOptions: () => DropdownOption[];
-  t: (key: string) => string;
-}
-
-const DateSelector: React.FC<DateSelectorProps> = ({ 
-  isNepali, 
-  dateState, 
-  setDateState, 
-  yearOptions, 
-  monthOptions, 
-  getDayOptions,
-  t
-}) => {
-  const colorScheme = isNepali ? 'red' : 'blue';
-  
+function Table({ head, children }: { head: string[]; children: React.ReactNode }) {
   return (
-    <div className={`p-6 rounded-xl shadow-sm border border-${colorScheme}-100`}>
-      <div className="grid grid-cols-3 gap-4">
-        <div>
-          <label className={`block text-sm font-medium text-${colorScheme}-800 mb-2`}>
-            {t('year')}
-          </label>
-          <CustomDropdown
-            options={yearOptions}
-            value={dateState.year}
-            onChange={(value) =>
-              setDateState((prev: DateState) => ({ ...prev, year: value.toString() }))
-            }
-            className="w-full"
-            aria-label={t('year')}
-          />
-        </div>
-        <div>
-          <label className={`block text-sm font-medium text-${colorScheme}-800 mb-2`}>
-            {t('month')}
-          </label>
-          <CustomDropdown
-            options={monthOptions}
-            value={dateState.month}
-            onChange={(value) =>
-              setDateState((prev: DateState) => ({ ...prev, month: value.toString() }))
-            }
-            className="w-full"
-            aria-label={t('month')}
-          />
-        </div>
-        <div>
-          <label className={`block text-sm font-medium text-${colorScheme}-800 mb-2`}>
-            {t('day')}
-          </label>
-          <CustomDropdown
-            options={getDayOptions()}
-            value={dateState.day}
-            onChange={(value) =>
-              setDateState((prev: DateState) => ({ ...prev, day: value.toString() }))
-            }
-            className="w-full"
-            aria-label={t('day')}
-          />
-        </div>
+    <div className="overflow-x-auto rounded-xl border border-gray-200">
+      <table className="min-w-full text-left text-sm">
+        <thead className="bg-gray-50 text-gray-600">
+          <tr>{head.map((h) => <th key={h} scope="col" className={`${cell} font-semibold`}>{h}</th>)}</tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100 bg-white text-gray-700">{children}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function SideAd({ slot, className }: { slot: string; className: string }) {
+  return (
+    <div className={`hidden lg:block w-[160px] sticky top-24 self-start h-[600px] ${className}`}>
+      <div className="w-[160px] h-[600px]">
+        <AdSenseGoogle adSlot={slot} adFormat="vertical" style={{ width: '160px', height: '400px' }} />
       </div>
     </div>
   );
-};
+}
 
-export default function DateConverterPage() {
-  const t = useTranslations('Translations.dateConverter');
-  const { 
-    ENGLISH_MIN_YEAR, 
-    ENGLISH_MAX_YEAR, 
-    NEPALI_MIN_YEAR, 
-    NEPALI_MAX_YEAR,
-    getDaysInMonth,
-    englishToNepali,
-    nepaliToEnglish
-  } = useDateConverter();
-
-  // State
-  const [englishDate, setEnglishDate] = useState<DateState>(() => {
-    const today = new Date();
-    return {
-      year: today.getFullYear().toString(),
-      month: (today.getMonth() + 1).toString().padStart(2, '0'),
-      day: today.getDate().toString().padStart(2, '0'),
-    };
-  });
-
-  const [nepaliDate, setNepaliDate] = useState<DateState>(() => {
-    try {
-      const nepaliToday = new NepaliDate();
-      return {
-        year: nepaliToday.getYear().toString(),
-        month: (nepaliToday.getMonth() + 1).toString().padStart(2, '0'),
-        day: nepaliToday.getDate().toString().padStart(2, '0'),
-      };
-    } catch (error) {
-      console.error('Failed to get today\'s Nepali date:', error);
-      return {
-        year: NEPALI_MIN_YEAR.toString(),
-        month: '01',
-        day: '01',
-      };
-    }
-  });
-
-  const [activeTab, setActiveTab] = useState<'toNepali' | 'toEnglish'>('toNepali');
-
-  // One conversion at a time: converting → done | failed. Each one remembers the
-  // direction and date it was made for, so changing either makes it stale: an old
-  // answer is never shown next to a new date, and a late result is dropped.
-  const [conversion, setConversion] = useState<Conversion | null>(null);
-  const inputDate = activeTab === 'toNepali' ? englishDate : nepaliDate;
-  const inputKey = `${activeTab}:${inputDate.year}-${inputDate.month}-${inputDate.day}`;
-  const current = conversion?.key === inputKey ? conversion : null;
-  const isAnimating = current?.status === 'converting';
-  const conversionResult = current?.status === 'done' ? current.result : null;
-  const errorMessage = current?.status === 'failed' ? current.message : null;
-  
-  // Memoized dropdown options
-  const englishYearOptions = useMemo(
-    () =>
-      Array.from({ length: ENGLISH_MAX_YEAR - ENGLISH_MIN_YEAR + 1 }, (_, i) => ({
-        id: (ENGLISH_MIN_YEAR + i).toString(),
-        name: (ENGLISH_MIN_YEAR + i).toString(),
-      })),
-    [ENGLISH_MIN_YEAR, ENGLISH_MAX_YEAR]
-  );
-
-  const nepaliYearOptions = useMemo(
-    () =>
-      Array.from({ length: NEPALI_MAX_YEAR - NEPALI_MIN_YEAR + 1 }, (_, i) => ({
-        id: (NEPALI_MIN_YEAR + i).toString(),
-        name: (NEPALI_MIN_YEAR + i).toString(),
-      })),
-    [NEPALI_MIN_YEAR, NEPALI_MAX_YEAR]
-  );
-
-  const englishMonthOptions = useMemo(
-    () =>
-      Array.from({ length: 12 }, (_, i) => {
-        const monthNum = (i + 1).toString().padStart(2, '0');
-        const monthNames = [
-          t('months.january'),
-          t('months.february'),
-          t('months.march'),
-          t('months.april'),
-          t('months.may'),
-          t('months.june'),
-          t('months.july'),
-          t('months.august'),
-          t('months.september'),
-          t('months.october'),
-          t('months.november'),
-          t('months.december'),
-        ];
-        return {
-          id: monthNum,
-          name: `${monthNum} - ${monthNames[i]}`,
-        };
-      }),
-    [t]
-  );
-
-  const nepaliMonthOptions = useMemo(
-    () =>
-      Array.from({ length: 12 }, (_, i) => {
-        const monthNum = (i + 1).toString().padStart(2, '0');
-        const nepaliMonthNames = [
-          t('months.baisakh'),
-          t('months.jestha'),
-          t('months.ashadh'),
-          t('months.shrawan'),
-          t('months.bhadra'),
-          t('months.ashwin'),
-          t('months.kartik'),
-          t('months.mangsir'),
-          t('months.poush'),
-          t('months.magh'),
-          t('months.falgun'),
-          t('months.chaitra'),
-        ];
-        return {
-          id: monthNum,
-          name: `${monthNum} - ${nepaliMonthNames[i]}`,
-        };
-      }),
-    [t]
-  );
-
-  // Get day options
-  const getEnglishDayOptions = useCallback((): DropdownOption[] => {
-    if (!englishDate.year || !englishDate.month) {
-      return [];
-    }
-
-    const daysCount = getDaysInMonth(
-      parseInt(englishDate.year),
-      parseInt(englishDate.month),
-      false
-    );
-    
-    return Array.from({ length: daysCount }, (_, i) => {
-      const day = (i + 1).toString().padStart(2, '0');
-      return {
-        id: day,
-        name: day,
-      };
-    });
-  }, [englishDate.year, englishDate.month, getDaysInMonth]);
-
-  const getNepaliDayOptions = useCallback((): DropdownOption[] => {
-    if (!nepaliDate.year || !nepaliDate.month) {
-      return [];
-    }
-
-    const daysCount = getDaysInMonth(
-      parseInt(nepaliDate.year),
-      parseInt(nepaliDate.month),
-      true
-    );
-    
-    return Array.from({ length: daysCount }, (_, i) => {
-      const day = (i + 1).toString().padStart(2, '0');
-      return {
-        id: day,
-        name: day,
-      };
-    });
-  }, [nepaliDate.year, nepaliDate.month, getDaysInMonth]);
-
-  // Adjust day if it exceeds days in month
-  useEffect(() => {
-    if (englishDate.year && englishDate.month) {
-      const daysInMonth = getDaysInMonth(
-        parseInt(englishDate.year),
-        parseInt(englishDate.month),
-        false
-      );
-      
-      if (parseInt(englishDate.day) > daysInMonth) {
-        setTimeout(() => {
-          setEnglishDate((prev) => ({
-            ...prev,
-            day: daysInMonth.toString().padStart(2, '0'),
-          }));
-        }, 0);
-      }
-    }
-  }, [englishDate.year, englishDate.month, englishDate.day, getDaysInMonth]);
-
-  useEffect(() => {
-    if (nepaliDate.year && nepaliDate.month) {
-      const daysInMonth = getDaysInMonth(
-        parseInt(nepaliDate.year),
-        parseInt(nepaliDate.month),
-        true
-      );
-      
-      if (parseInt(nepaliDate.day) > daysInMonth) {
-        setTimeout(() => {
-          setNepaliDate((prev) => ({
-            ...prev,
-            day: daysInMonth.toString().padStart(2, '0'),
-          }));
-        }, 0);
-      }
-    }
-  }, [nepaliDate.year, nepaliDate.month, nepaliDate.day, getDaysInMonth]);
-
-  // Conversion functions (the short pause lets the "processing" animation play)
-  const convert = (): void => {
-    const key = inputKey;
-    const tab = activeTab;
-    const date = inputDate;
-    setConversion({ key, status: 'converting' });
-
-    setTimeout(() => {
-      const result = tab === 'toNepali' ? englishToNepali(date) : nepaliToEnglish(date);
-      const finished: Conversion = result.success
-        ? { key, status: 'done', result }
-        : { key, status: 'failed', message: result.error || t('conversionError') };
-      setConversion((prev) => (prev?.key === key && prev.status === 'converting' ? finished : prev));
-    }, 800);
-  };
-  const convertToNepali = convert;
-  const convertToEnglish = convert;
-
-  // Handle tab change with reset to default values
-  const handleTabChange = (tab: 'toNepali' | 'toEnglish') => {
-    setActiveTab(tab);
-
-    if (tab === 'toNepali') {
-      const today = new Date();
-      setEnglishDate({
-        year: today.getFullYear().toString(),
-        month: (today.getMonth() + 1).toString().padStart(2, '0'),
-        day: today.getDate().toString().padStart(2, '0'),
-      });
-    } else {
-      try {
-        const nepaliToday = new NepaliDate();
-        setNepaliDate({
-          year: nepaliToday.getYear().toString(),
-          month: (nepaliToday.getMonth() + 1).toString().padStart(2, '0'),
-          day: nepaliToday.getDate().toString().padStart(2, '0'),
-        });
-      } catch (error) {
-        console.error('Failed to get today\'s Nepali date:', error);
-        setNepaliDate({
-          year: NEPALI_MIN_YEAR.toString(),
-          month: '01',
-          day: '01',
-        });
-      }
-    }
-  };
-
-  // Format date string for display
-  const formatHistoryDate = (dateStr: string): string => {
-    const [year, month, day] = dateStr.split('-');
-    return `${day}/${month}/${year}`;
-  };
+export default async function DateConverterPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale: localeParam } = await params;
+  const np = localeParam === 'np';
+  const locale = np ? 'np' : 'en';
+  const t = await getTranslations({ locale, namespace: 'Translations.dateConverter' });
+  const copy = COPY[locale];
+  const today = kathmanduDate(new Date());
+  const bsYear = convertDate(today, false)?.bs.year ?? LAST_CONFIRMED_BS_YEAR;
+  const num = (n: number) => (np ? nepaliDigits(n) : String(n));
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <style jsx global>{`
-        select {
-          -webkit-appearance: none;
-          -moz-appearance: none;
-          appearance: none;
-          background-image: none;
-          background-color: white;
-          cursor: pointer;
-        }
-
-        select option {
-          font-size: 16px;
-          padding: 12px 16px;
-          background-color: white;
-          color: #1f2937;
-          cursor: pointer;
-          border-bottom: 1px solid #e5e7eb;
-        }
-
-        select option:hover,
-        select option:focus {
-          background-color: #f3f4f6 !important;
-          color: #1f2937;
-        }
-
-        select option:checked {
-          background-color: #e5e7eb !important;
-          color: #1f2937;
-          font-weight: 500;
-        }
-
-        .custom-select-container {
-          position: relative;
-          width: 100%;
-        }
-
-        .custom-select-arrow {
-          position: absolute;
-          right: 12px;
-          top: 50%;
-          transform: translateY(-50%);
-          pointer-events: none;
-          z-index: 10;
-        }
-
-        select::-webkit-scrollbar {
-          width: 8px;
-        }
-
-        select::-webkit-scrollbar-track {
-          background: #f3f4f6;
-          border-radius: 4px;
-        }
-
-        select::-webkit-scrollbar-thumb {
-          background: #9ca3af;
-          border-radius: 4px;
-        }
-
-        select::-webkit-scrollbar-thumb:hover {
-          background: #6b7280;
-        }
-
-        @supports (scrollbar-color: #9ca3af #f3f4f6) {
-          select {
-            scrollbar-color: #9ca3af #f3f4f6;
-            scrollbar-width: thin;
-          }
-        }
-
-        @media screen and (-webkit-min-device-pixel-ratio: 0) {
-          select {
-            background-color: white;
-          }
-
-          select:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
-          }
-
-          select option {
-            background-color: white;
-            color: #1f2937;
-          }
-        }
-
-        @-moz-document url-prefix() {
-          select {
-            background-color: white;
-            text-indent: 0;
-          }
-
-          select:focus {
-            border-color: #3b82f6;
-            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
-          }
-
-          select option {
-            background-color: white;
-            color: #1f2937;
-          }
-        }
-
-        select option:checked::before {
-          content: '✓';
-          position: absolute;
-          left: 6px;
-          color: #3b82f6;
-        }
-
-        select:focus {
-          outline: none;
-          border-color: #3b82f6;
-          box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
-        }
-
-        select:disabled {
-          background-color: #f3f4f6;
-          cursor: not-allowed;
-          opacity: 0.7;
-        }
-
-        select option {
-          padding: 8px 12px;
-          margin: 2px 0;
-          border-radius: 4px;
-          transition: all 0.2s ease;
-        }
-
-        select option:hover {
-          background-color: #f3f4f6;
-          transform: translateX(2px);
-        }
-
-        select option:checked {
-          background-color: #e5e7eb;
-          font-weight: 500;
-        }
-
-        .date-history-item {
-          transition: all 0.2s ease;
-        }
-
-        .date-history-item:hover {
-          background-color: #f3f4f6;
-          transform: translateX(2px);
-        }
-      `}</style>
-
-      <div className="flex-1 flex flex-col md:flex-row">
-        <div className="hidden lg:block w-[160px] sticky top-24 self-start h-[600px] ml-4">
-          <div className="w-[160px] h-[600px]">
-            <AdSenseGoogle
-              adSlot="6865219846"
-              adFormat="vertical"
-              style={{ width: '160px', height: '400px' }}
-            />
-          </div>
-        </div>
-
-        <div className="flex-1 max-w-4xl mx-auto px-4 py-8">
-          <div className="bg-gradient-to-br from-blue-600 to-red-500 p-1 rounded-xl shadow-lg mb-6">
-            <div className="mx-4 my-8 text-white">
-              <h1 className="text-3xl md:text-4xl font-bold">{t('title')}</h1>
-              <p className="mt-3 max-w-2xl text-white/90">{t('description')}</p>
+    <div className="flex min-h-screen flex-col">
+      <div className="flex flex-1 flex-col md:flex-row">
+        <SideAd slot="6865219846" className="ml-4" />
+        <main className="mx-auto w-full min-w-0 max-w-4xl flex-1 px-4 py-8">
+          <div className="mb-10 rounded-xl bg-gradient-to-br from-blue-600 to-red-500 p-1 shadow-lg">
+            <div className="mx-3 my-5 text-white sm:mx-4 sm:my-6">
+              <h1 className="text-3xl font-bold md:text-4xl">{t('title')}</h1>
+              <p className="mt-2 max-w-2xl text-white/90">{t('description')}</p>
             </div>
+            <TodayCard initialToday={numericDate(today)} np={np} />
+            <DateConverter initialToday={today} np={np} />
+          </div>
 
-            <div className="bg-white rounded-lg p-6 md:p-8">
-              <div className="flex mb-4 justify-between">
-                <div className="inline-flex bg-gray-100 rounded-lg p-1 shadow-inner">
-                  <button
-                    onClick={() => handleTabChange('toNepali')}
-                    className={`px-4 py-2 text-sm rounded-md font-bold transition-all duration-200 ${
-                      activeTab === 'toNepali'
-                        ? 'bg-gradient-to-r from-blue-600 to-blue-700 text-white shadow-md'
-                        : 'text-gray-600 hover:bg-gray-200'
-                    }`}
-                    aria-label={t('toNepali')}
-                  >
-                    {t('toNepali')}
-                  </button>
-                  <button
-                    onClick={() => handleTabChange('toEnglish')}
-                    className={`px-4 py-2 text-sm rounded-md font-bold transition-all duration-200 ${
-                      activeTab === 'toEnglish'
-                        ? 'bg-gradient-to-r from-red-600 to-red-700 text-white shadow-md'
-                        : 'text-gray-600 hover:bg-gray-200'
-                    }`}
-                    aria-label={t('toEnglish')}
-                  >
-                    {t('toEnglish')}
-                  </button>
+          <section className="mb-10">
+            <h2 className="mb-4 text-2xl font-bold text-gray-900">{copy.howTitle}</h2>
+            <div className="grid gap-4 sm:grid-cols-3">
+              {copy.how.map(([title, text]) => (
+                <div key={title} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                  <h3 className="font-semibold text-gray-900">{title}</h3>
+                  <p className="mt-2 text-gray-600">{text}</p>
                 </div>
-              </div>
-
-              {errorMessage && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="mb-4 p-3 bg-red-50 border border-red-200 text-red-700 rounded-lg flex items-start"
-                >
-                  <svg
-                    className="w-5 h-5 mr-2 mt-0.5 flex-shrink-0"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zm-1 9a1 1 0 01-1-1v-4a1 1 0 112 0v4a1 1 0 01-1 1z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                  <div>
-                    <p className="font-medium">{t('error')}</p>
-                    <p className="text-sm">{errorMessage}</p>
-                  </div>
-                </motion.div>
-              )}
-
-              {isAnimating && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="mb-4 p-3 bg-gray-100 rounded-lg text-center"
-                >
-                  {t('processing')}
-                </motion.div>
-              )}
-
-              {conversionResult?.success && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5 }}
-                  className={`mb-6 p-4 rounded-lg border shadow-md w-fit min-w-[320px] ${
-                    activeTab === 'toNepali'
-                      ? 'bg-blue-50 border-blue-200'
-                      : 'bg-red-50 border-red-200'
-                  }`}
-                >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="text-base">{t('convertedDate')}:</h3>
-                      <p className="text-3xl font-bold mb-2">{conversionResult.date}</p>
-                      <p className="text-lg text-gray-600">{conversionResult.formattedDate}</p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-
-              <div
-                className={`space-y-6 ${
-                  isAnimating ? 'opacity-50' : 'opacity-100'
-                } transition-opacity duration-300`}
-              >
-                {activeTab === 'toNepali' && (
-                  <div className="space-y-6">
-                    <DateSelector 
-                      isNepali={false}
-                      dateState={englishDate}
-                      setDateState={setEnglishDate}
-                      yearOptions={englishYearOptions}
-                      monthOptions={englishMonthOptions}
-                      getDayOptions={getEnglishDayOptions}
-                      t={t}
-                    />
-
-                    <button
-                      onClick={convertToNepali}
-                      disabled={isAnimating}
-                      className={`w-full mt-8 py-4 px-4 rounded-xl font-medium transition duration-200 text-lg ${
-                        isAnimating
-                          ? 'bg-blue-400 text-white cursor-wait'
-                          : 'bg-blue-600 hover:bg-blue-700 text-white hover:shadow-lg'
-                      }`}
-                      aria-busy={isAnimating}
-                      aria-label={t('convertToNepali')}
-                    >
-                      {isAnimating ? (
-                        <div className="flex items-center justify-center">
-                          <svg
-                            className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                          >
-                            <circle
-                              className="opacity-25"
-                              cx="12"
-                              cy="12"
-                              r="10"
-                              stroke="currentColor"
-                              strokeWidth="4"
-                            ></circle>
-                            <path
-                              className="opacity-75"
-                              fill="currentColor"
-                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                            ></path>
-                          </svg>
-                          {t('converting')}
-                        </div>
-                      ) : (
-                        t('convert')
-                      )}
-                    </button>
-                  </div>
-                )}
-
-                {activeTab === 'toEnglish' && (
-                  <div className="space-y-6">
-                    <DateSelector 
-                      isNepali={true}
-                      dateState={nepaliDate}
-                      setDateState={setNepaliDate}
-                      yearOptions={nepaliYearOptions}
-                      monthOptions={nepaliMonthOptions}
-                      getDayOptions={getNepaliDayOptions}
-                      t={t}
-                    />
-
-                    <button
-                      onClick={convertToEnglish}
-                      disabled={isAnimating}
-                      className={`w-full mt-8 py-4 px-4 rounded-xl font-medium transition duration-200 text-lg ${
-                        isAnimating
-                          ? 'bg-red-400 text-white cursor-wait'
-                          : 'bg-red-600 hover:bg-red-700 text-white hover:shadow-lg'
-                      }`}
-                      aria-busy={isAnimating}
-                      aria-label={t('convertToEnglish')}
-                    >
-                      {isAnimating ? (
-                        <div className="flex items-center justify-center">
-                          <svg
-                            className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
-                            xmlns="http://www.w3.org/2000/svg"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                          >
-                            <circle
-                              className="opacity-25"
-                              cx="12"
-                              cy="12"
-                              r="10"
-                              stroke="currentColor"
-                              strokeWidth="4"
-                            ></circle>
-                            <path
-                              className="opacity-75"
-                              fill="currentColor"
-                              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                            ></path>
-                          </svg>
-                          {t('converting')}
-                        </div>
-                      ) : (
-                        t('convert')
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
+              ))}
             </div>
-          </div>
-        </div>
+          </section>
 
-        <div className="hidden lg:block w-[160px] sticky top-24 self-start h-[600px] mr-4">
-          <div className="w-[160px] h-[600px]">
-            <AdSenseGoogle
-              adSlot="9978468343"
-              adFormat="vertical"
-              style={{ width: '160px', height: '400px' }}
-            />
-          </div>
-        </div>
+          <section className="mb-10">
+            <h2 className="mb-2 text-2xl font-bold text-gray-900">{copy.monthsTitle(num(bsYear))}</h2>
+            <p className="mb-4 text-gray-600">{copy.monthsIntro}</p>
+            <Table head={copy.monthsHead}>
+              {BS_MONTHS[locale].map((name, i) => {
+                const { last } = dayBounds(bsYear, i + 1, true);
+                const start = convertDate({ year: bsYear, month: i + 1, day: 1 }, true);
+                const end = convertDate({ year: bsYear, month: i + 1, day: last }, true);
+                return (
+                  <tr key={name}>
+                    <td className={cell}>{num(i + 1)}</td>
+                    <th scope="row" className={`${cell} font-medium text-gray-900`}>
+                      {name} <span className="font-normal text-gray-500">({BS_MONTHS[np ? 'en' : 'np'][i]})</span>
+                    </th>
+                    <td className={cell}>{start && end && `${shortDate(start.ad, false, np)} – ${shortDate(end.ad, false, np)}`}</td>
+                    <td className={cell}>{num(last)}</td>
+                  </tr>
+                );
+              })}
+            </Table>
+          </section>
+
+          <section className="mb-10">
+            <h2 className="mb-4 text-2xl font-bold text-gray-900">{copy.examplesTitle}</h2>
+            <Table head={copy.examplesHead}>
+              {EXAMPLES.map(([date, bs], i) => {
+                const result = convertDate(date, bs);
+                return result && (
+                  <tr key={copy.examples[i]}>
+                    <th scope="row" className={`${cell} font-medium text-gray-900`}>{copy.examples[i]}</th>
+                    <td className={cell}>{shortDate(result.bs, true, np)}</td>
+                    <td className={cell}>{fullDate(result.ad, false, np, result.ad)}</td>
+                  </tr>
+                );
+              })}
+            </Table>
+          </section>
+
+          <section className="mb-10">
+            <h2 className="mb-4 text-2xl font-bold text-gray-900">{copy.faqTitle}</h2>
+            <dl className="space-y-5">
+              {copy.faq.map(([question, answer]) => (
+                <div key={question}>
+                  <dt className="font-semibold text-gray-900">{question}</dt>
+                  <dd className="mt-1 leading-relaxed text-gray-600">{answer}</dd>
+                </div>
+              ))}
+            </dl>
+            <JsonLd data={{
+              '@context': 'https://schema.org', '@type': 'FAQPage',
+              mainEntity: copy.faq.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })),
+            }} />
+          </section>
+
+          <section>
+            <h2 className="mb-3 text-xl font-bold text-gray-900">{copy.moreTitle}</h2>
+            <ul className="space-y-1">
+              {copy.more.map(([href, label]) => (
+                <li key={href}><Link href={href} className="inline-block py-2 text-blue-700 underline">{label}</Link></li>
+              ))}
+            </ul>
+          </section>
+        </main>
+        <SideAd slot="9978468343" className="mr-4" />
       </div>
     </div>
   );

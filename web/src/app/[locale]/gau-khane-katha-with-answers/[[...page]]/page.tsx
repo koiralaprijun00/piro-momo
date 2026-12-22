@@ -6,7 +6,9 @@ import { Link } from '@/i18n/navigation';
 import ContentPage from '@/components/ContentPage';
 import PageSeo from '@/components/PageSeo';
 import { buildPageMetadata } from '@/lib/seo';
-import { riddlePagePath, riddlesOnPage } from '@/lib/riddleList';
+import { listRiddles, riddleOfTheDay, riddlePagePath, riddlesOnPage } from '@/lib/riddleList';
+import { RIDDLE_EXPLANATIONS, TRADITIONAL_RIDDLES } from '@/lib/riddleExtras';
+import RiddleTools, { RiddleActions } from '@/components/RiddleTools';
 import type { SiteLocale } from '@/lib/site';
 
 // Server-rendered list of riddles with tap-to-show answers. /gau-khane-katha-with-answers
@@ -38,6 +40,9 @@ const COPY = {
     prev: '← Previous',
     next: 'Next →',
     pagination: 'Riddle pages',
+    daily: 'Riddle of the day',
+    dailyNote: 'A new riddle every day at midnight in Nepal.',
+    why: 'Why:',
     nepaliLink: 'Looking for Nepali riddles? See the Nepali gau khane katha list.',
   },
   np: {
@@ -52,6 +57,9 @@ const COPY = {
     prev: '← अघिल्लो',
     next: 'अर्को →',
     pagination: 'कथाका पृष्ठहरू',
+    daily: 'आजको गाउँखाने कथा',
+    dailyNote: 'हरेक दिन नेपाली समयअनुसार मध्यरातमा नयाँ कथा आउँछ।',
+    why: '',
     nepaliLink: '',
   },
 } as const;
@@ -86,9 +94,13 @@ export default async function RiddlesWithAnswersPage({ params }: { params: Param
   const data = page === null ? null : riddlesOnPage(locale, page);
   if (!data || page === null) notFound();
 
+  const showsTraditional = locale === 'en' && page === 1;
+  const nepaliById = showsTraditional ? new Map(listRiddles('np').map((r) => [r.id, r])) : null;
+  const traditional = nepaliById ? TRADITIONAL_RIDDLES.map((r) => ({ ...r, nepali: nepaliById.get(r.id) })) : [];
   const showAds = locale === 'en' && page === 1;
   const mobileSlot = process.env.RIDDLE_MOBILE_AD_SLOT?.trim() ?? '3422316083';
   const t = COPY[locale];
+  const daily = page === 1 ? riddleOfTheDay(locale) : null;
   const number = (i: number) => (locale === 'np' ? nepaliDigits(i) : String(i));
 
   return (
@@ -99,13 +111,30 @@ export default async function RiddlesWithAnswersPage({ params }: { params: Param
         intro={page === 1 ? [...t.intro] : []}
         cta={{ href: '/gau-khane-katha', label: t.cta }}
       >
+        {daily && (
+          <section aria-labelledby="daily-riddle" className="mb-6 rounded-xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
+            <h2 id="daily-riddle" className="font-bold text-blue-900">{t.daily}</h2>
+            <details className="mt-2">
+              <summary className="cursor-pointer list-none text-lg text-gray-900">
+                {daily.riddle.question} <span className="ml-1 text-sm text-blue-700 underline">{t.show}</span>
+              </summary>
+              <p className="mt-3 font-medium text-green-800">
+                {daily.riddle.answer}
+                {locale === 'np' ? daily.riddle.answerEn && ` (${daily.riddle.answerEn})` : daily.riddle.answerNp && ` (${daily.riddle.answerNp})`}
+              </p>
+              <RiddleActions question={daily.riddle.question} path={`${riddlePagePath(daily.page)}#${daily.riddle.id}`} locale={locale} />
+            </details>
+            <p className="mt-2 text-sm text-gray-600">{t.dailyNote}</p>
+          </section>
+        )}
+        <RiddleTools locale={locale} />
         <p className="text-sm text-gray-500 mb-4">{t.page(page, data.pages)}</p>
         <ol className="space-y-3 list-none">
           {data.riddles.map((riddle, i) => {
             const translation = locale === 'np' ? riddle.answerEn : riddle.answerNp;
             return (
               <Fragment key={riddle.id}>
-                <li className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                <li id={riddle.id} className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-4 shadow-sm target:border-blue-500 target:ring-2 target:ring-blue-200">
                   <details>
                     <summary className="cursor-pointer list-none">
                       <span className="mr-2 font-semibold text-blue-700">{number(data.start + i + 1)}.</span>
@@ -116,6 +145,10 @@ export default async function RiddlesWithAnswersPage({ params }: { params: Param
                       {riddle.answer}
                       {translation ? <span className="font-normal text-green-700"> ({translation})</span> : null}
                     </p>
+                    {locale === 'en' && RIDDLE_EXPLANATIONS[riddle.id] && (
+                      <p className="mt-2 px-3 text-gray-700">{t.why} {RIDDLE_EXPLANATIONS[riddle.id]}</p>
+                    )}
+                    <RiddleActions question={riddle.question} path={`${riddlePagePath(page)}#${riddle.id}`} locale={locale} />
                   </details>
                 </li>
                 {showAds && i === 9 && mobileSlot && /^\d+$/.test(mobileSlot) && (
@@ -151,6 +184,29 @@ export default async function RiddlesWithAnswersPage({ params }: { params: Param
             </Link>
           )}
         </nav>
+
+        {showsTraditional && (
+          <section aria-labelledby="traditional" className="mt-10">
+            <h2 id="traditional" className="mb-2 text-2xl font-bold text-gray-900">Gau khane katha in English</h2>
+            <p className="mb-4 text-gray-600">Ten traditional Nepali riddles, with the original wording and an English translation.</p>
+            <ul className="space-y-3">
+              {traditional.map(({ id, question, answer, nepali }) => (
+                <li key={id} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                  <details>
+                    <summary className="cursor-pointer list-none">
+                      <span className="block text-gray-900">{question}</span>
+                      <span lang="ne" className="mt-1 block text-gray-600">{nepali?.question}</span>
+                      <span className="text-sm text-blue-600 underline">{t.show}</span>
+                    </summary>
+                    <p className="mt-3 rounded-lg bg-green-50 px-3 py-2 font-medium text-green-800">
+                      {answer} <span lang="ne" className="font-normal text-green-700">({nepali?.answer})</span>
+                    </p>
+                  </details>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {locale === 'en' && page === 1 && (
           <p className="mt-6 text-sm text-gray-600">

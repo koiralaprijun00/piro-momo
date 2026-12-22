@@ -1,19 +1,25 @@
 import { riddlesData } from '@/app/data/gau-khane-katha/gau-khane-katha-data';
 import type { Riddle } from '@/app/data/gau-khane-katha/gau-khane-katha-type';
+import { RIDDLES_PER_PAGE, riddlePagePath, uniqueRiddles } from './riddlePaging';
 import type { SiteLocale } from './site';
 
-/** Riddles shown per page of the "with answers" list. */
-export const RIDDLES_PER_PAGE = 100;
+export { RIDDLES_PER_PAGE, riddlePagePath };
 
 /** The locale's riddles in their stored order, without repeated questions. */
 export function listRiddles(locale: SiteLocale): Riddle[] {
-  const seen = new Set<string>();
-  return (riddlesData[locale] ?? []).filter((riddle) => {
-    const key = riddle.question.trim();
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  return uniqueRiddles(riddlesData[locale] ?? []);
+}
+
+/** One riddle a day, changing at midnight in Nepal (5 hours 45 minutes ahead of UTC all year). */
+export function riddleOfTheDay(locale: SiteLocale, now = Date.now()) {
+  const day = Math.floor((now + 345 * 60_000) / 86_400_000);
+  const all = listRiddles(locale);
+  // A step with no common factor with the list length visits every riddle before repeating.
+  const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+  let step = 37;
+  while (gcd(step, all.length) !== 1) step++;
+  const index = (day * step) % all.length;
+  return { riddle: all[index], page: Math.floor(index / RIDDLES_PER_PAGE) + 1 };
 }
 
 export function riddlePageCount(locale: SiteLocale): number {
@@ -28,7 +34,3 @@ export function riddlesOnPage(locale: SiteLocale, page: number) {
   const start = (page - 1) * RIDDLES_PER_PAGE;
   return { riddles: all.slice(start, start + RIDDLES_PER_PAGE), start, total: all.length, pages };
 }
-
-/** URL path of a page: page 1 is the base URL, later pages add "/2", "/3"… */
-export const riddlePagePath = (page: number) =>
-  page <= 1 ? '/gau-khane-katha-with-answers' : `/gau-khane-katha-with-answers/${page}`;

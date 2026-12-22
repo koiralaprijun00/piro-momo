@@ -77,12 +77,12 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     en: {
       title: 'List of Kings of Nepal (Shah Dynasty, 1768–2008)',
       description:
-        'All 12 Shah kings of Nepal in order, from Prithvi Narayan Shah to Gyanendra Shah, with exact reign dates in AD and BS and a short history of each.',
+        'Who were the first and second kings of Nepal? See all 12 Shah kings in order, with reign dates in AD and BS, family ties and a timeline.',
     },
     np: {
       title: 'नेपालका राजाहरूको सूची (शाह वंश, वि.सं. १८२५–२०६५)',
       description:
-        'पृथ्वीनारायण शाहदेखि ज्ञानेन्द्र शाहसम्म शाह वंशका १२ राजा क्रमैसँग, वि.सं. र ई.सं. शासनकाल र हरेकको छोटो इतिहाससहित।',
+        'नेपालका पहिलो र दोस्रो राजा को हुन्? शाह वंशका १२ राजा क्रमैसँग, वि.सं. र ई.सं. शासनकाल, नाता र समयरेखासहित।',
     },
   },
   '/name-districts': {
@@ -147,14 +147,14 @@ export const PAGE_SEO: Record<string, PageSeo> = {
   },
   '/first-of-nepal': {
     en: {
-      title: 'Firsts of Nepal – Pioneers Quiz',
+      title: 'Firsts of Nepal – First Pilot, Engineer, PM & More',
       description:
-        'Who was the first in Nepal to do it? Learn about the pioneers who made history and test yourself with a quick quiz.',
+        'Who was the first pilot of Nepal? The first engineer, prime minister, president or woman on Everest? Short answers with dates and sources, plus a quiz.',
     },
     np: {
-      title: 'नेपालका पहिलोहरू – अग्रगामी व्यक्तित्व क्विज',
+      title: 'नेपालका पहिलोहरू – पहिलो पाइलट, इन्जिनियर र अन्य',
       description:
-        'नेपालमा पहिलो पटक कसले के गरे? इतिहास रच्ने अग्रगामी व्यक्तिहरूबारे जान्नुहोस् र छोटो क्विज खेल्नुहोस्।',
+        'नेपालको पहिलो पाइलट, इन्जिनियर, प्रधानमन्त्री र राष्ट्रपति को हुन्? मिति र स्रोतसहित छोटो उत्तर हेर्नुहोस् र क्विज खेल्नुहोस्।',
     },
   },
   '/life-checklist': {
@@ -209,24 +209,24 @@ export const PAGE_SEO: Record<string, PageSeo> = {
     en: {
       title: 'List of 77 Districts of Nepal by Province',
       description:
-        'All 77 districts of Nepal grouped by its 7 provinces, with the district headquarters, the Nepali name and a map outline of each district.',
+        'Names of all 77 districts of Nepal by province, with headquarters, Nepali names and map outlines. See the largest and smallest districts too.',
     },
     np: {
-      title: 'नेपालका ७७ जिल्लाको सूची – प्रदेश अनुसार',
+      title: 'नेपालका ७७ जिल्लाको नाम र सदरमुकाम',
       description:
-        'नेपालका सातै प्रदेशका ७७ जिल्ला, सदरमुकाम, अंग्रेजी नाम र हरेक जिल्लाको नक्सा आकारसहित।',
+        'नेपालका ७७ जिल्लाको नाम प्रदेश र वर्णक्रमअनुसार, सदरमुकाम, अंग्रेजी नाम र नक्सासहित। सबैभन्दा ठूलो र सानो जिल्ला पनि हेर्नुहोस्।',
     },
   },
   '/date-converter': {
     en: {
-      title: 'Nepali Date Converter – BS to AD and AD to BS',
+      title: 'Nepali Date Converter – BS to AD & AD to BS',
       description:
-        'Convert dates between the Nepali calendar (Bikram Sambat) and the English calendar instantly, in both directions.',
+        "Convert Nepali dates to English dates and English to Nepali instantly. Check today's Nepali date and convert between BS and AD for free.",
     },
     np: {
-      title: 'नेपाली मिति रूपान्तरण – वि.सं. देखि ई.सं.',
+      title: 'नेपाली मिति रूपान्तरण – वि.सं. र ई.सं.',
       description:
-        'विक्रम सम्वत् र अंग्रेजी मितिबीच दुवैतर्फ तुरुन्तै मिति रूपान्तरण गर्नुहोस्।',
+        'आजको नेपाली मिति हेर्नुहोस् र विक्रम सम्वत् तथा अंग्रेजी मितिबीच दुवैतर्फ तुरुन्तै, निःशुल्क रूपान्तरण गर्नुहोस्।',
     },
   },
   '/privacy': {

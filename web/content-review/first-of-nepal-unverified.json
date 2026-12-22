@@ -1,0 +1,903 @@
+{
+  "note": "Not published. Entries removed from messages/first-of-nepal-*.json on 2026-12-23 because no reliable source was found, or because another entry now covers them. Move one back only with a source.",
+  "en": {
+    "buddhaKrishnaBam": {
+      "category": "Nobel Prize Nominee",
+      "name": "Buddha Krishna Bam",
+      "year": "1999",
+      "description": "First Nepali to be nominated for a Nobel Prize in Physics.",
+      "imagePath": "/images/first-of-nepal/buddha-krishna-bam.jpg"
+    },
+    "baikunthaManandhar": {
+      "category": "International Footballer",
+      "name": "Baikuntha Manandhar",
+      "year": "1982",
+      "description": "First Nepali footballer to play professionally in an international league.",
+      "imagePath": "/images/first-of-nepal/baikuntha-manandhar.jpg"
+    },
+    "rakeshSharma": {
+      "category": "Commercial Pilot",
+      "name": "Rakesh Sharma",
+      "year": "1971",
+      "description": "First Nepali commercial airline pilot.",
+      "imagePath": "/images/first-of-nepal/rakesh-sharma.jpg"
+    },
+    "lainSinghBangdel": {
+      "category": "International Artist",
+      "name": "Lain Singh Bangdel",
+      "year": "1962",
+      "description": "First internationally recognized modern artist from Nepal.",
+      "imagePath": "/images/first-of-nepal/lain-singh-bangdel.jpg"
+    },
+    "hiraSinghKhatri": {
+      "category": "Film Director",
+      "name": "Hira Singh Khatri",
+      "year": "1951",
+      "description": "Directed the first Nepali feature film 'Aama'.",
+      "imagePath": "/images/first-of-nepal/hira-singh-khatri.jpg"
+    },
+    "yankilaSherpa": {
+      "category": "Female Entrepreneur",
+      "name": "Yankila Sherpa",
+      "year": "1984",
+      "description": "First female entrepreneur to establish a major tourism company in Nepal.",
+      "imagePath": "/images/first-of-nepal/yankila-sherpa.jpg"
+    },
+    "sirishGurung": {
+      "category": "Olympic Swimmer",
+      "name": "Sirish Gurung",
+      "year": "2004",
+      "description": "First Nepali to compete in Olympic swimming.",
+      "imagePath": "/images/first-of-nepal/sirish-gurung.jpg"
+    },
+    "sahanaPradhan": {
+      "category": "Female Diplomat",
+      "name": "Sahana Pradhan",
+      "year": "1981",
+      "description": "First female ambassador of Nepal.",
+      "imagePath": "/images/first-of-nepal/sahana-pradhan.jpg"
+    },
+    "sandukRuit": {
+      "category": "Medical Doctor",
+      "name": "Sanduk Ruit",
+      "year": "1986",
+      "description": "First Nepali doctor to develop revolutionary cataract surgery technique.",
+      "imagePath": "/images/first-of-nepal/sanduk-ruit.jpg"
+    },
+    "bilamLalShrestha": {
+      "category": "Chess Grandmaster",
+      "name": "Bilam Lal Shrestha",
+      "year": "1996",
+      "description": "First Nepali chess player to achieve international master status.",
+      "imagePath": "/images/first-of-nepal/bilam-lal-shrestha.jpg"
+    },
+    "prekshyaLama": {
+      "category": "Female Police Officer",
+      "name": "Prekshya Lama",
+      "year": "1975",
+      "description": "First female police officer in Nepal.",
+      "imagePath": "/images/first-of-nepal/prekshya-lama.jpg"
+    },
+    "minBahadurPoudel": {
+      "category": "International Scientist",
+      "name": "Min Bahadur Poudel",
+      "year": "1992",
+      "description": "First Nepali scientist to publish research in Nature journal.",
+      "imagePath": "/images/first-of-nepal/min-bahadur-poudel.jpg"
+    },
+    "sitaTamang": {
+      "category": "Marathon Runner",
+      "name": "Sita Tamang",
+      "year": "2000",
+      "description": "First Nepali woman to compete in an international marathon.",
+      "imagePath": "/images/first-of-nepal/sita-tamang.jpg"
+    },
+    "arjunBhandari": {
+      "category": "Space Researcher",
+      "name": "Arjun Bhandari",
+      "year": "2010",
+      "description": "First Nepali to contribute to a NASA-funded space research project.",
+      "imagePath": "/images/first-of-nepal/arjun-bhandari.jpg"
+    },
+    "buddhiMayaSubedi": {
+      "category": "Female Pilot",
+      "name": "Buddhi Maya Subedi",
+      "year": "1993",
+      "description": "First female pilot to fly a commercial airline in Nepal.",
+      "imagePath": "/images/first-of-nepal/buddhi-maya-subedi.jpg"
+    },
+    "pratimaPoudel": {
+      "category": "Female Engineer",
+      "name": "Pratima Poudel",
+      "year": "1999",
+      "description": "First Nepali woman to become a civil engineer.",
+      "imagePath": "/images/first-of-nepal/pratima-poudel.jpg"
+    },
+    "gangaPrasadTiwari": {
+      "category": "Professional Pilot",
+      "name": "Ganga Prasad Tiwari",
+      "year": "1989",
+      "description": "First Nepali to become a professional commercial pilot.",
+      "imagePath": "/images/first-of-nepal/ganga-prasad-tiwari.jpg"
+    },
+    "nishaAdhikari": {
+      "category": "Female Filmmaker",
+      "name": "Nisha Adhikari",
+      "year": "2012",
+      "description": "First Nepali woman to direct a commercially successful film.",
+      "imagePath": "/images/first-of-nepal/nisha-adhikari.jpg"
+    },
+    "rohitJohnChhetri": {
+      "category": "TV Anchor",
+      "name": "Rohit John Chhetri",
+      "year": "2005",
+      "description": "First Nepali TV anchor to host a nationally recognized prime-time show.",
+      "imagePath": "/images/first-of-nepal/rohit-john-chhetri.jpg"
+    },
+    "sanjitaPandey": {
+      "category": "Female Scientist",
+      "name": "Sanjita Pandey",
+      "year": "2002",
+      "description": "First Nepali woman to conduct groundbreaking research in the field of genetics.",
+      "imagePath": "/images/first-of-nepal/sanjita-pandey.jpg"
+    },
+    "sudeepSharma": {
+      "category": "Renowned Photographer",
+      "name": "Sudeep Sharma",
+      "year": "2000",
+      "description": "First Nepali photographer to exhibit internationally and gain global recognition.",
+      "imagePath": "/images/first-of-nepal/sudeep-sharma.jpg"
+    },
+    "biraGun": {
+      "category": "Gun of Nepal",
+      "name": "Bira Gun",
+      "year": "1846",
+      "description": "First gun manufactured in Nepal, known for its historical significance and craftsmanship.",
+      "imagePath": "/images/first-of-nepal/bira-gun.jpg"
+    },
+    "narayanGopal": {
+      "category": "Singer",
+      "name": "Narayan Gopal",
+      "year": "1960",
+      "description": "First Nepali singer to gain international fame for his classical and modern compositions.",
+      "imagePath": "/images/first-of-nepal/narayan-gopal.jpg"
+    },
+    "padamSundarMalla2": {
+      "category": "Person to visit the United States",
+      "name": "Padma Sundar Malla",
+      "year": "1920",
+      "description": "Padma Sundar Malla was the first Nepali to visit the United States for higher education.",
+      "imagePath": "/images/first-of-nepal/padam-sundar-malla.jpg"
+    },
+    "madanKrishnaShrestha": {
+      "category": "Social Activist",
+      "name": "Madan Krishna Shrestha",
+      "year": "1990",
+      "description": "First Nepali actor and comedian to use comedy for social activism and awareness.",
+      "imagePath": "/images/first-of-nepal/madan-krishna-shrestha.jpg"
+    },
+    "nischalPoudel": {
+      "category": "E-commerce Entrepreneur",
+      "name": "Nischal Poudel",
+      "year": "2015",
+      "description": "First Nepali to launch a successful e-commerce platform recognized internationally.",
+      "imagePath": "/images/first-of-nepal/nischal-poudel.jpg"
+    },
+    "mayaSherpa": {
+      "category": "Female Mountain Guide",
+      "name": "Maya Sherpa",
+      "year": "2001",
+      "description": "First Nepali woman to work as a mountain guide in the Himalayas.",
+      "imagePath": "/images/first-of-nepal/maya-sherpa.jpg"
+    },
+    "laxmiPrasadDevkota": {
+      "category": "National Poet",
+      "name": "Laxmi Prasad Devkota",
+      "year": "1930",
+      "description": "First Nepali poet to be widely recognized for his contributions to Nepali literature and national identity.",
+      "imagePath": "/images/first-of-nepal/laxmi-prasad-devkota.jpg"
+    },
+    "sumanBTamang": {
+      "category": "Space Scientist",
+      "name": "Suman B. Tamang",
+      "year": "2015",
+      "description": "First Nepali to work with a space research institute abroad and contribute to a space project.",
+      "imagePath": "/images/first-of-nepal/suman-b-tamang.jpg"
+    },
+    "puspaBhandari": {
+      "category": "World Champion",
+      "name": "Puspa Bhandari",
+      "year": "2007",
+      "description": "First Nepali to win a world championship title in the sport of weightlifting.",
+      "imagePath": "/images/first-of-nepal/puspa-bhandari.jpg"
+    },
+    "rohitRajPoudel": {
+      "category": "International Chess Champion",
+      "name": "Rohit Raj Poudel",
+      "year": "2013",
+      "description": "First Nepali to win an international chess tournament at the grandmaster level.",
+      "imagePath": "/images/first-of-nepal/rohit-raj-poudel.jpg"
+    },
+    "nandaLalPoudel": {
+      "category": "Female Boxer",
+      "name": "Nanda Lal Poudel",
+      "year": "1998",
+      "description": "First Nepali woman to represent Nepal in international boxing competitions.",
+      "imagePath": "/images/first-of-nepal/nanda-lal-poudel.jpg"
+    },
+    "amitBhandari": {
+      "category": "Mountain Biker",
+      "name": "Amit Bhandari",
+      "year": "2010",
+      "description": "First Nepali to compete in the International Mountain Biking Championship.",
+      "imagePath": "/images/first-of-nepal/amit-bhandari.jpg"
+    },
+    "rohitKumar": {
+      "category": "Sports Journalist",
+      "name": "Rohit Kumar",
+      "year": "1992",
+      "description": "First Nepali sports journalist to cover international events for a leading sports network.",
+      "imagePath": "/images/first-of-nepal/rohit-kumar.jpg"
+    },
+    "puspaRajChhetri": {
+      "category": "TV Director",
+      "name": "Puspa Raj Chhetri",
+      "year": "1985",
+      "description": "First Nepali to direct a national television series.",
+      "imagePath": "/images/first-of-nepal/puspa-raj-chhetri.jpg"
+    },
+    "sitaSahi": {
+      "category": "Environmental Activist",
+      "name": "Sita Sahi",
+      "year": "2005",
+      "description": "First Nepali to lead a national environmental organization focusing on wildlife protection and habitat conservation.",
+      "imagePath": "/images/first-of-nepal/sita-sahi.jpg"
+    },
+    "shreehariSharma": {
+      "category": "Climate Scientist",
+      "name": "Dr. Shreehari Sharma",
+      "year": "2010",
+      "description": "First Nepali scientist to specialize in climate modeling and its impact on the Himalayan ecosystem.",
+      "imagePath": "/images/first-of-nepal/shreehari-sharma.jpg"
+    },
+    "deepaShrestha": {
+      "category": "Wildlife Photographer",
+      "name": "Deepa Shrestha",
+      "year": "2012",
+      "description": "First Nepali woman wildlife photographer to receive international recognition for her work.",
+      "imagePath": "/images/first-of-nepal/deepa-shrestha.jpg"
+    },
+    "sumanAdhikari": {
+      "category": "Human Rights Activist",
+      "name": "Suman Adhikari",
+      "year": "2004",
+      "description": "First Nepali to establish an NGO focusing on human rights and political freedom.",
+      "imagePath": "/images/first-of-nepal/suman-adhikari.jpg"
+    },
+    "anilShrestha": {
+      "category": "Cybersecurity Expert",
+      "name": "Anil Shrestha",
+      "year": "2018",
+      "description": "First Nepali to lead a cybersecurity initiative for a multinational tech company.",
+      "imagePath": "/images/first-of-nepal/anil-shrestha.jpg"
+    },
+    "ritaBhandari": {
+      "category": "Female Astronaut Candidate",
+      "name": "Rita Bhandari",
+      "year": "2020",
+      "description": "First Nepali woman selected as a candidate for a civilian space mission.",
+      "imagePath": "/images/first-of-nepal/rita-bhandari.jpg"
+    },
+    "sureshPokharel": {
+      "category": "AI Researcher",
+      "name": "Suresh Pokharel",
+      "year": "2016",
+      "description": "First Nepali to publish a peer-reviewed paper on artificial intelligence in an international journal.",
+      "imagePath": "/images/first-of-nepal/suresh-pokharel.jpg"
+    },
+    "krishnaBahadurThapa": {
+      "category": "Paralympic Athlete",
+      "name": "Krishna Bahadur Thapa",
+      "year": "2008",
+      "description": "First Nepali to compete in the Paralympic Games, participating in wheelchair racing.",
+      "imagePath": "/images/first-of-nepal/krishna-bahadur-thapa.jpg"
+    },
+    "rubinaChhetri": {
+      "category": "Female Cricketer",
+      "name": "Rubina Chhetri",
+      "year": "2011",
+      "description": "First Nepali woman to captain the national women's cricket team in an international match.",
+      "imagePath": "/images/first-of-nepal/rubina-chhetri.jpg"
+    },
+    "kiranBhattarai": {
+      "category": "Documentary Filmmaker",
+      "name": "Kiran Bhattarai",
+      "year": "2003",
+      "description": "First Nepali to win an international award for a documentary on Himalayan biodiversity.",
+      "imagePath": "/images/first-of-nepal/kiran-bhattarai.jpg"
+    },
+    "prabinLama": {
+      "category": "Robotics Engineer",
+      "name": "Prabin Lama",
+      "year": "2014",
+      "description": "First Nepali to design a robot showcased at an international robotics expo.",
+      "imagePath": "/images/first-of-nepal/prabin-lama.jpg"
+    },
+    "anitaShrestha": {
+      "category": "Female Surgeon",
+      "name": "Anita Shrestha",
+      "year": "1987",
+      "description": "First Nepali woman to perform a successful open-heart surgery.",
+      "imagePath": "/images/first-of-nepal/anita-shrestha.jpg"
+    },
+    "hariRoka": {
+      "category": "International Marathon Winner",
+      "name": "Hari Roka",
+      "year": "1997",
+      "description": "First Nepali to win a major international marathon in Asia.",
+      "imagePath": "/images/first-of-nepal/hari-roka.jpg"
+    },
+    "kamalaShrestha": {
+      "category": "Female Journalist",
+      "name": "Kamala Shrestha",
+      "year": "1965",
+      "description": "First Nepali woman to work as a war correspondent during regional conflicts.",
+      "imagePath": "/images/first-of-nepal/kamala-shrestha.jpg"
+    },
+    "dineshAdhikari": {
+      "category": "Quantum Physicist",
+      "name": "Dinesh Adhikari",
+      "year": "2019",
+      "description": "First Nepali to contribute to a breakthrough in quantum computing research.",
+      "imagePath": "/images/first-of-nepal/dinesh-adhikari.jpg"
+    },
+    "saritaMaskey": {
+      "category": "Female Architect",
+      "name": "Sarita Maskey",
+      "year": "1980",
+      "description": "First Nepali woman to design a nationally recognized public building.",
+      "imagePath": "/images/first-of-nepal/sarita-maskey.jpg"
+    },
+    "lilaGurung": {
+      "category": "Female Radio Host",
+      "name": "Lila Gurung",
+      "year": "1970",
+      "description": "First Nepali woman to host a radio program broadcast nationwide.",
+      "imagePath": "/images/first-of-nepal/lila-gurung.jpg"
+    },
+    "monikaThapa": {
+      "category": "Female Chess Player",
+      "name": "Monika Thapa",
+      "year": "2009",
+      "description": "First Nepali woman to achieve the title of Woman International Master in chess.",
+      "imagePath": "/images/first-of-nepal/monika-thapa.jpg"
+    },
+    "bikashPandey": {
+      "category": "Renewable Energy Innovator",
+      "name": "Bikash Pandey",
+      "year": "1998",
+      "description": "First Nepali to implement a large-scale micro-hydropower project for rural electrification.",
+      "imagePath": "/images/first-of-nepal/bikash-pandey.jpg"
+    },
+    "anjaliTamang": {
+      "category": "Female Marathon Runner",
+      "name": "Anjali Tamang",
+      "year": "2006",
+      "description": "First Nepali woman to win a national marathon championship.",
+      "imagePath": "/images/first-of-nepal/anjali-tamang.jpg"
+    },
+    "legendOfShankhadhar": {
+      "category": "Animated Film",
+      "name": "The Legend of Shankhadhar",
+      "year": "2016",
+      "description": "The first animated Nepali film, a biopic on Shankhadhar Shakhwa, who started the Nepal Sambat era in 879 AD.",
+      "imagePath": "/images/first-of-nepal/legend-of-shankhadhar.jpg"
+    },
+    "bijuliMachine": {
+      "category": "Science Fiction Film",
+      "name": "Bijuli Machine",
+      "year": "2016",
+      "description": "The first Nepali science fiction film with a social narrative, directed by Navin Awal, addressing power cuts in society.",
+      "imagePath": "/images/first-of-nepal/bijuli-machine.jpg"
+    },
+    "royalNepalAirlines": {
+      "category": "International Flight",
+      "name": "Royal Nepal Airlines",
+      "year": "1958",
+      "description": "The first international flight by Nepal's national carrier, connecting Kathmandu to Patna, India.",
+      "imagePath": "/images/first-of-nepal/royal-nepal-airlines.jpg"
+    },
+    "divyaUpadesh": {
+      "category": "Printed Book",
+      "name": "Prithvi Narayan Shah's Divya Upadesh",
+      "year": "1867",
+      "description": "The first book printed in Nepali, a collection of teachings by the founder of modern Nepal.",
+      "imagePath": "/images/first-of-nepal/divya-upadesh.jpg"
+    },
+    "karnaliRiverBridge": {
+      "category": "Suspension Bridge",
+      "name": "Karnali River Bridge (Chisapani)",
+      "year": "1993",
+      "description": "The first major suspension bridge in Nepal, spanning the Karnali River, improving connectivity in the far west.",
+      "imagePath": "/images/first-of-nepal/karnali-bridge.jpg"
+    },
+    "shrimanGambhir": {
+      "category": "National Anthem",
+      "name": "Shriman Gambhir",
+      "year": "1924",
+      "description": "The first national anthem of Nepal, used until 2006, composed during the Rana era.",
+      "imagePath": "/images/first-of-nepal/shriman-gambhir.jpg"
+    },
+    "mercantileCommunications": {
+      "category": "Internet Service",
+      "name": "Mercantile Communications",
+      "year": "1995",
+      "description": "The first internet service provider in Nepal, introducing email and dial-up connectivity.",
+      "imagePath": "/images/first-of-nepal/mercantile-communications.jpg"
+    },
+    "nepalVsMCC": {
+      "category": "International Cricket Match",
+      "name": "Nepal vs. MCC",
+      "year": "1996",
+      "description": "The first international cricket match played by Nepal, against the Marylebone Cricket Club (MCC).",
+      "imagePath": "/images/first-of-nepal/nepal-mcc-1996.jpg"
+    },
+    "kaiserLibrary": {
+      "category": "Library",
+      "name": "Kaiser Library",
+      "year": "1907",
+      "description": "The first public library in Nepal, established by Kaiser Shumsher Rana with a vast collection of books.",
+      "imagePath": "/images/first-of-nepal/kaiser-library.jpg"
+    }
+  },
+  "np": {
+    "buddhaKrishnaBam": {
+      "category": "नोबेल पुरस्कार मनोनीत",
+      "name": "बुद्ध कृष्ण बम",
+      "year": "२०५६ ",
+      "description": "भौतिकशास्त्रमा नोबेल पुरस्कारको लागि मनोनीत हुने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/buddha-krishna-bam.jpg"
+    },
+    "baikunthaManandhar": {
+      "category": "अन्तर्राष्ट्रिय फुटबलर",
+      "name": "बैकुण्ठ मानन्धर",
+      "year": "२०३९ ",
+      "description": "अन्तर्राष्ट्रिय लिगमा व्यावसायिक रूपमा खेल्ने पहिलो नेपाली फुटबलर।",
+      "imagePath": "/images/first-of-nepal/baikuntha-manandhar.jpg"
+    },
+    "rakeshSharma": {
+      "category": "वाणिज्यिक पाइलट",
+      "name": "राकेश शर्मा",
+      "year": "२०२८ ",
+      "description": "नेपालको पहिलो वाणिज्यिक एयरलाइन पाइलट।",
+      "imagePath": "/images/first-of-nepal/rakesh-sharma.jpg"
+    },
+    "lainSinghBangdel": {
+      "category": "अन्तर्राष्ट्रिय कलाकार",
+      "name": "लैन सिंह बाङ्देल",
+      "year": "२०१९ ",
+      "description": "अन्तर्राष्ट्रिय रूपमा मान्यता प्राप्त पहिलो आधुनिक नेपाली कलाकार।",
+      "imagePath": "/images/first-of-nepal/lain-singh-bangdel.jpg"
+    },
+    "hiraSinghKhatri": {
+      "category": "फिल्म निर्देशक",
+      "name": "हिरा सिंह खत्री",
+      "year": "२००८ ",
+      "description": "पहिलो नेपाली फिचर फिल्म 'आमा' को निर्देशन गरे।",
+      "imagePath": "/images/first-of-nepal/hira-singh-khatri.jpg"
+    },
+    "yankilaSherpa": {
+      "category": "महिला उद्यमी",
+      "name": "यान्किला शेर्पा",
+      "year": "२०४१ ",
+      "description": "नेपालमा ठूलो पर्यटन कम्पनी स्थापना गर्ने पहिलो महिला उद्यमी।",
+      "imagePath": "/images/first-of-nepal/yankila-sherpa.jpg"
+    },
+    "sirishGurung": {
+      "category": "ओलम्पिक पौडीबाज",
+      "name": "सिरिश गुरुङ",
+      "year": "२०६१ ",
+      "description": "ओलम्पिक पौडीमा प्रतिस्पर्धा गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/sirish-gurung.jpg"
+    },
+    "sahanaPradhan": {
+      "category": "महिला कूटनीतिज्ञ",
+      "name": "सहाना प्रधान",
+      "year": "२०३८ ",
+      "description": "नेपालको पहिलो महिला राजदूत।",
+      "imagePath": "/images/first-of-nepal/sahana-pradhan.jpg"
+    },
+    "sandukRuit": {
+      "category": "चिकित्सक",
+      "name": "सन्दुक रुइत",
+      "year": "२०४३ ",
+      "description": "क्रान्तिकारी मोतियाबिन्दु शल्यक्रिया प्रविधि विकास गर्ने पहिलो नेपाली डाक्टर।",
+      "imagePath": "/images/first-of-nepal/sanduk-ruit.jpg"
+    },
+    "bilamLalShrestha": {
+      "category": "चेस ग्रान्डमास्टर",
+      "name": "बिलम लाल श्रेष्ठ",
+      "year": "२०५३ ",
+      "description": "अन्तर्राष्ट्रिय मास्टरको दर्जा प्राप्त गर्ने पहिलो नेपाली चेस खेलाडी।",
+      "imagePath": "/images/first-of-nepal/bilam-lal-shrestha.jpg"
+    },
+    "prekshyaLama": {
+      "category": "महिला प्रहरी अधिकारी",
+      "name": "प्रेक्षा लामा",
+      "year": "२०३२ ",
+      "description": "नेपालको पहिलो महिला प्रहरी अधिकारी।",
+      "imagePath": "/images/first-of-nepal/prekshya-lama.jpg"
+    },
+    "minBahadurPoudel": {
+      "category": "अन्तर्राष्ट्रिय वैज्ञानिक",
+      "name": "मिन बहादुर पौडेल",
+      "year": "२०४९ ",
+      "description": "नेचर जर्नलमा अनुसन्धान प्रकाशित गर्ने पहिलो नेपाली वैज्ञानिक।",
+      "imagePath": "/images/first-of-nepal/min-bahadur-poudel.jpg"
+    },
+    "sitaTamang": {
+      "category": "म्याराथन धावक",
+      "name": "सीता तामाङ",
+      "year": "२०५७ ",
+      "description": "अन्तर्राष्ट्रिय म्याराथनमा प्रतिस्पर्धा गर्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/sita-tamang.jpg"
+    },
+    "arjunBhandari": {
+      "category": "अन्तरिक्ष अनुसन्धानकर्ता",
+      "name": "अर्जुन भण्डारी",
+      "year": "२०६७ ",
+      "description": "नासाको कोषमा आधारित अन्तरिक्ष अनुसन्धान परियोजनामा योगदान गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/arjun-bhandari.jpg"
+    },
+    "padamSundarMalla2": {
+      "category": "अमेरिका जाने व्यक्ति",
+      "name": "पद्म सुन्दर मल्ल",
+      "year": "१९७७",
+      "description": "पद्म सुन्दर मल्ल उच्च शिक्षाका लागि अमेरिका जाने पहिलो नेपाली नागरिक थिए।",
+      "imagePath": "/images/first-of-nepal/padam-sundar-malla.jpg"
+    },
+    "buddhiMayaSubedi": {
+      "category": "महिला पाइलट",
+      "name": "बुद्धि माया सुबेदी",
+      "year": "२०५० ",
+      "description": "नेपालमा वाणिज्यिक एयरलाइन उडाउने पहिलो महिला पाइलट।",
+      "imagePath": "/images/first-of-nepal/buddhi-maya-subedi.jpg"
+    },
+    "pratimaPoudel": {
+      "category": "महिला इन्जिनियर",
+      "name": "प्रतिमा पौडेल",
+      "year": "२०५६ ",
+      "description": "सिभिल इन्जिनियर बन्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/pratima-poudel.jpg"
+    },
+    "gangaPrasadTiwari": {
+      "category": "व्यावसायिक पाइलट",
+      "name": "गंगा प्रसाद तिवारी",
+      "year": "२०४६ ",
+      "description": "व्यावसायिक वाणिज्यिक पाइलट बन्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/ganga-prasad-tiwari.jpg"
+    },
+    "nishaAdhikari": {
+      "category": "महिला फिल्म निर्माता",
+      "name": "निशा अधिकारी",
+      "year": "२०६९ ",
+      "description": "वाणिज्यिक रूपमा सफल फिल्म निर्देशन गर्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/nisha-adhikari.jpg"
+    },
+    "rohitJohnChhetri": {
+      "category": "टिभी प्रस्तोता",
+      "name": "रोहित जोन क्षेत्री",
+      "year": "२०६२ ",
+      "description": "राष्ट्रिय रूपमा मान्यता प्राप्त प्राइम टाइम शो होस्ट गर्ने पहिलो नेपाली टिभी प्रस्तोता।",
+      "imagePath": "/images/first-of-nepal/rohit-john-chhetri.jpg"
+    },
+    "sanjitaPandey": {
+      "category": "महिला वैज्ञानिक",
+      "name": "सञ्जिता पाण्डे",
+      "year": "२०५९ ",
+      "description": "जेनेटिक्स क्षेत्रमा नवीन अनुसन्धान गर्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/sanjita-pandey.jpg"
+    },
+    "sudeepSharma": {
+      "category": "प्रसिद्ध फोटोग्राफर",
+      "name": "सुदीप शर्मा",
+      "year": "२०५७ ",
+      "description": "अन्तर्राष्ट्रिय प्रदर्शनी र विश्वव्यापी मान्यता प्राप्त गर्ने पहिलो नेपाली फोटोग्राफर।",
+      "imagePath": "/images/first-of-nepal/sudeep-sharma.jpg"
+    },
+    "biraGun": {
+      "category": "नेपालको बन्दूक",
+      "name": "बिरा गन",
+      "year": "१९०३ ",
+      "description": "नेपालमा निर्मित पहिलो बन्दूक, जसको ऐतिहासिक महत्त्व र शिल्प कौशलका लागि परिचित छ।",
+      "imagePath": "/images/first-of-nepal/bira-gun.jpg"
+    },
+    "narayanGopal": {
+      "category": "गायक",
+      "name": "नारायण गोपाल",
+      "year": "२०१७ ",
+      "description": "शास्त्रीय र आधुनिक संगीतका लागि अन्तर्राष्ट्रिय ख्याति कमाउने पहिलो नेपाली गायक।",
+      "imagePath": "/images/first-of-nepal/narayan-gopal.jpg"
+    },
+    "madanKrishnaShrestha": {
+      "category": "सामाजिक कार्यकर्ता",
+      "name": "मदन कृष्ण श्रेष्ठ",
+      "year": "२०४७ ",
+      "description": "कमेडी मार्फत सामाजिक कार्य र चेतना फैलाउने पहिलो नेपाली अभिनेता र हास्यकलाकार।",
+      "imagePath": "/images/first-of-nepal/madan-krishna-shrestha.jpg"
+    },
+    "nischalPoudel": {
+      "category": "ई-कमर्स उद्यमी",
+      "name": "निश्चल पौडेल",
+      "year": "२०७२ ",
+      "description": "अन्तर्राष्ट्रिय रूपमा मान्यता प्राप्त सफल ई-कमर्स प्लेटफर्म सुरु गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/nischal-poudel.jpg"
+    },
+    "mayaSherpa": {
+      "category": "महिला पर्वत गाइड",
+      "name": "माया शेर्पा",
+      "year": "२०५८ ",
+      "description": "हिमालमा पर्वत गाइडको रूपमा काम गर्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/maya-sherpa.jpg"
+    },
+    "laxmiPrasadDevkota": {
+      "category": "राष्ट्रिय कवि",
+      "name": "लक्ष्मी प्रसाद देवकोटा",
+      "year": "१९८७ ",
+      "description": "नेपाली साहित्य र राष्ट्रिय पहिचानमा योगदान दिने पहिलो व्यापक रूपमा मान्यता प्राप्त नेपाली कवि।",
+      "imagePath": "/images/first-of-nepal/laxmi-prasad-devkota.jpg"
+    },
+    "sumanBTamang": {
+      "category": "अन्तरिक्ष वैज्ञानिक",
+      "name": "सुमन बी. तामाङ",
+      "year": "२०७२ ",
+      "description": "विदेशमा अन्तरिक्ष अनुसन्धान संस्थानमा काम गर्ने र अन्तरिक्ष परियोजनामा योगदान गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/suman-b-tamang.jpg"
+    },
+    "puspaBhandari": {
+      "category": "विश्व च्याम्पियन",
+      "name": "पुष्पा भण्डारी",
+      "year": "२०६४ ",
+      "description": "वेटलिफ्टिङ खेलमा विश्व च्याम्पियनशिप उपाधि जित्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/puspa-bhandari.jpg"
+    },
+    "rohitRajPoudel": {
+      "category": "अन्तर्राष्ट्रिय चेस च्याम्पियन",
+      "name": "रोहित राज पौडेल",
+      "year": "२०७० ",
+      "description": "ग्रान्डमास्टर स्तरको अन्तर्राष्ट्रिय चेस टूर्नामेंट जित्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/rohit-raj-poudel.jpg"
+    },
+    "nandaLalPoudel": {
+      "category": "महिला बक्सर",
+      "name": "नन्द लाल पौडेल",
+      "year": "२०५५ ",
+      "description": "अन्तर्राष्ट्रिय बक्सिङ प्रतियोगिताहरूमा नेपालको प्रतिनिधित्व गर्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/nanda-lal-poudel.jpg"
+    },
+    "amitBhandari": {
+      "category": "माउन्टेन बाइकर",
+      "name": "अमित भण्डारी",
+      "year": "२०६७ ",
+      "description": "अन्तर्राष्ट्रिय माउन्टेन बाइकिङ च्याम्पियनशिपमा प्रतिस्पर्धा गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/amit-bhandari.jpg"
+    },
+    "rohitKumar": {
+      "category": "खेल पत्रकार",
+      "name": "रोहित कुमार",
+      "year": "२०४९ ",
+      "description": "प्रमुख खेल नेटवर्कको लागि अन्तर्राष्ट्रिय घटनाहरू कभर गर्ने पहिलो नेपाली खेल पत्रकार।",
+      "imagePath": "/images/first-of-nepal/rohit-kumar.jpg"
+    },
+    "puspaRajChhetri": {
+      "category": "टिभी निर्देशक",
+      "name": "पुष्प राज क्षेत्री",
+      "year": "२०४२ ",
+      "description": "राष्ट्रिय टेलिभिजन श्रृंखला निर्देशन गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/puspa-raj-chhetri.jpg"
+    },
+    "sitaSahi": {
+      "category": "वातावरण संरक्षण कार्यकर्ता",
+      "name": "सीता साही",
+      "year": "२०६२ ",
+      "description": "वन्यजन्तु संरक्षण र बासस्थान संरक्षणमा केन्द्रित राष्ट्रिय वातावरण संगठनको नेतृत्व गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/sita-sahi.jpg"
+    },
+    "shreehariSharma": {
+      "category": "जलवायु वैज्ञानिक",
+      "name": "डा. श्रीहरि शर्मा",
+      "year": "२०६७ ",
+      "description": "हिमाली पारिस्थितिक प्रणालीमा जलवायु मोडलिङ र प्रभावमा विशेषज्ञता हासिल गर्ने पहिलो नेपाली वैज्ञानिक।",
+      "imagePath": "/images/first-of-nepal/shreehari-sharma.jpg"
+    },
+    "deepaShrestha": {
+      "category": "वन्यजन्तु फोटोग्राफर",
+      "name": "दीपा श्रेष्ठ",
+      "year": "२०६९ ",
+      "description": "आफ्नो कामको लागि अन्तर्राष्ट्रिय मान्यता प्राप्त गर्ने पहिलो नेपाली महिला वन्यजन्तु फोटोग्राफर।",
+      "imagePath": "/images/first-of-nepal/deepa-shrestha.jpg"
+    },
+    "sumanAdhikari": {
+      "category": "मानव अधिकार कार्यकर्ता",
+      "name": "सुमन अधिकारी",
+      "year": "२०६१ ",
+      "description": "मानव अधिकार र राजनीतिक स्वतन्त्रतामा केन्द्रित एनजीओ स्थापना गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/suman-adhikari.jpg"
+    },
+    "anilShrestha": {
+      "category": "साइबर सुरक्षा विशेषज्ञ",
+      "name": "अनिल श्रेष्ठ",
+      "year": "२०७५ ",
+      "description": "बहुराष्ट्रिय टेक कम्पनीको लागि साइबर सुरक्षा पहलको नेतृत्व गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/anil-shrestha.jpg"
+    },
+    "ritaBhandari": {
+      "category": "महिला अन्तरिक्ष यात्री उम्मेदवार",
+      "name": "रिता भण्डारी",
+      "year": "२०७७ ",
+      "description": "नागरिक अन्तरिक्ष मिसनको लागि उम्मेदवारको रूपमा छनोट हुने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/rita-bhandari.jpg"
+    },
+    "sureshPokharel": {
+      "category": "एआई अनुसन्धानकर्ता",
+      "name": "सुरेश पोखरेल",
+      "year": "२०७३ ",
+      "description": "अन्तर्राष्ट्रिय जर्नलमा कृत्रिम बुद्धिमत्तामा समीक्षा गरिएको पेपर प्रकाशित गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/suresh-pokharel.jpg"
+    },
+    "krishnaBahadurThapa": {
+      "category": "प्यारालम्पिक खेलाडी",
+      "name": "कृष्ण बहादुर थापा",
+      "year": "२०६५ ",
+      "description": "प्यारालम्पिक खेलहरूमा ह्वीलचेयर दौडमा भाग लिने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/krishna-bahadur-thapa.jpg"
+    },
+    "rubinaChhetri": {
+      "category": "महिला क्रिकेटर",
+      "name": "रुबिना क्षेत्री",
+      "year": "२०६८ ",
+      "description": "अन्तर्राष्ट्रिय खेलमा राष्ट्रिय महिला क्रिकेट टोलीको कप्तानी गर्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/rubina-chhetri.jpg"
+    },
+    "kiranBhattarai": {
+      "category": "वृत्तचित्र निर्माता",
+      "name": "किरण भट्टराई",
+      "year": "२०६० ",
+      "description": "हिमाली जैविक विविधतामा वृत्तचित्रको लागि अन्तर्राष्ट्रिय पुरस्कार जित्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/kiran-bhattarai.jpg"
+    },
+    "prabinLama": {
+      "category": "रोबोटिक्स इन्जिनियर",
+      "name": "प्रबिन लामा",
+      "year": "२०७१ ",
+      "description": "अन्तर्राष्ट्रिय रोबोटिक्स प्रदर्शनीमा प्रदर्शित रोबोट डिजाइन गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/prabin-lama.jpg"
+    },
+    "anitaShrestha": {
+      "category": "महिला शल्यचिकित्सक",
+      "name": "अनिता श्रेष्ठ",
+      "year": "२०४४ ",
+      "description": "सफल ओपन-हार्ट शल्यक्रिया गर्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/anita-shrestha.jpg"
+    },
+    "hariRoka": {
+      "category": "अन्तर्राष्ट्रिय म्याराथन विजेता",
+      "name": "हरि रोक",
+      "year": "२०५४ ",
+      "description": "एसियामा ठूलो अन्तर्राष्ट्रिय म्याराथन जित्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/hari-roka.jpg"
+    },
+    "kamalaShrestha": {
+      "category": "महिला पत्रकार",
+      "name": "कमला श्रेष्ठ",
+      "year": "२०२२ ",
+      "description": "क्षेत्रीय द्वन्द्वहरूको समयमा युद्ध संवाददाताको रूपमा काम गर्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/kamala-shrestha.jpg"
+    },
+    "dineshAdhikari": {
+      "category": "क्वान्टम भौतिकशास्त्री",
+      "name": "दिनेश अधिकारी",
+      "year": "२०७६ ",
+      "description": "क्वान्टम कम्प्युटिङ अनुसन्धानमा सफलता हासिल गर्न योगदान गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/dinesh-adhikari.jpg"
+    },
+    "saritaMaskey": {
+      "category": "महिला वास्तुकार",
+      "name": "सरिता मास्के",
+      "year": "२०३७ ",
+      "description": "राष्ट्रिय रूपमा मान्यता प्राप्त सार्वजनिक भवन डिजाइन गर्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/sarita-maskey.jpg"
+    },
+    "lilaGurung": {
+      "category": "महिला रेडियो प्रस्तोता",
+      "name": "लीला गुरुङ",
+      "year": "२०२७ ",
+      "description": "राष्ट्रव्यापी प्रसारण हुने रेडियो कार्यक्रम सञ्चालन गर्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/lila-gurung.jpg"
+    },
+    "monikaThapa": {
+      "category": "महिला चेस खेलाडी",
+      "name": "मोनिका थापा",
+      "year": "२०६६ ",
+      "description": "चेसमा वुमन इन्टरनेशनल मास्टरको उपाधि प्राप्त गर्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/monika-thapa.jpg"
+    },
+    "bikashPandey": {
+      "category": "नवीकरणीय ऊर्जा नवप्रवर्तक",
+      "name": "विकास पाण्डे",
+      "year": "२०५५ ",
+      "description": "ग्रामीण विद्युतीकरणको लागि ठूलो स्तरको माइक्रो-हाइड्रोपावर परियोजना लागू गर्ने पहिलो नेपाली।",
+      "imagePath": "/images/first-of-nepal/bikash-pandey.jpg"
+    },
+    "anjaliTamang": {
+      "category": "महिला म्याराथन धावक",
+      "name": "अञ्जली तामाङ",
+      "year": "२०६३ ",
+      "description": "राष्ट्रिय म्याराथन च्याम्पियनशिप जित्ने पहिलो नेपाली महिला।",
+      "imagePath": "/images/first-of-nepal/anjali-tamang.jpg"
+    },
+    "legendOfShankhadhar": {
+      "category": "एनिमेटेड फिल्म",
+      "name": "द लिजेन्ड अफ शंखधर",
+      "year": "२०७३ ",
+      "description": "पहिलो एनिमेटेड नेपाली फिल्म, शंखधर शाख्वाको जीवनीमा आधारित, जसले नेपाल सम्बत् युग ८७९ मा सुरु गरे।",
+      "imagePath": "/images/first-of-nepal/legend-of-shankhadhar.jpg"
+    },
+    "bijuliMachine": {
+      "category": "विज्ञान कथा फिल्म",
+      "name": "बिजुली मेसिन",
+      "year": "२०७३ ",
+      "description": "सामाजिक कथासहितको पहिलो नेपाली विज्ञान कथा फिल्म, नविन अवालले निर्देशन गरे, समाजमा बिजुली कटौतीको समस्या सम्बोधन गर्दै।",
+      "imagePath": "/images/first-of-nepal/bijuli-machine.jpg"
+    },
+    "royalNepalAirlines": {
+      "category": "अन्तर्राष्ट्रिय उडान",
+      "name": "रोयल नेपाल एयरलाइन्स",
+      "year": "२०१५ ",
+      "description": "नेपालको राष्ट्रिय वाहकद्वारा काठमाडौंलाई भारतको पटनासँग जोड्ने पहिलो अन्तर्राष्ट्रिय उडान।",
+      "imagePath": "/images/first-of-nepal/royal-nepal-airlines.jpg"
+    },
+    "divyaUpadesh": {
+      "category": "मुद्रित पुस्तक",
+      "name": "पृथ्वी नारायण शाहको दिव्य उपदेश",
+      "year": "१९२४ ",
+      "description": "आधुनिक नेपालका संस्थापकको शिक्षाहरूको संग्रह, नेपालीमा छापिएको पहिलो पुस्तक।",
+      "imagePath": "/images/first-of-nepal/divya-upadesh.jpg"
+    },
+    "karnaliRiverBridge": {
+      "category": "झोलुङ्गे पुल",
+      "name": "कर्णाली नदी पुल (चिसापानी)",
+      "year": "२०५० ",
+      "description": "कर्णाली नदीमा फैलिएको नेपालको पहिलो ठूलो झोलुङ्गे पुल, सुदूर पश्चिममा सम्पर्क सुधार गर्न।",
+      "imagePath": "/images/first-of-nepal/karnali-bridge.jpg"
+    },
+    "shrimanGambhir": {
+      "category": "राष्ट्रिय गान",
+      "name": "श्रीमान् गम्भीर",
+      "year": "१९८१ ",
+      "description": "राणा युगमा रचिएको नेपालको पहिलो राष्ट्रिय गान, २००६ सम्म प्रयोग भएको।",
+      "imagePath": "/images/first-of-nepal/shriman-gambhir.jpg"
+    },
+    "mercantileCommunications": {
+      "category": "इन्टरनेट सेवा",
+      "name": "मर्कन्टाइल कम्युनिकेसन्स",
+      "year": "२०५२ ",
+      "description": "इमेल र डायल-अप कनेक्टिभिटी परिचय गराउने नेपालको पहिलो इन्टरनेट सेवा प्रदायक।",
+      "imagePath": "/images/first-of-nepal/mercantile-communications.jpg"
+    },
+    "nepalVsMCC": {
+      "category": "अन्तर्राष्ट्रिय क्रिकेट खेल",
+      "name": "नेपाल बनाम एमसीसी",
+      "year": "२०५३ ",
+      "description": "मेरीलेबोन क्रिकेट क्लब (एमसीसी) सँग नेपालले खेलेको पहिलो अन्तर्राष्ट्रिय क्रिकेट खेल।",
+      "imagePath": "/images/first-of-nepal/nepal-mcc-1996.jpg"
+    },
+    "kaiserLibrary": {
+      "category": "पुस्तकालय",
+      "name": "कैसर पुस्तकालय",
+      "year": "१९६४ ",
+      "description": "कैसर शमशेर राणाद्वारा स्थापित नेपालको पहिलो सार्वजनिक पुस्तकालय, पुस्तकहरूको विशाल संग्रहसहित।",
+      "imagePath": "/images/first-of-nepal/kaiser-library.jpg"
+    }
+  }
+}

@@ -2,8 +2,9 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { KING_REIGNS } from '@/lib/kings';
+import { KINGS_HISTORY, KINGS_SOURCES } from '@/lib/kingsHistory';
+import SourceLinks from '@/components/SourceLinks';
 import Image from 'next/image';
-import { useState } from 'react';
 import AdSenseGoogle from '@/components/AdSenseGoogle';
 import { BiArrowBack } from "react-icons/bi";
 // Locale-aware Link: '/spend' becomes '/en/spend' or '/np/spend' (no redirect).
@@ -11,8 +12,9 @@ import { Link } from '@/i18n/navigation';
 
 
 export default function KingsOfNepalBlog() {
-  const [activeKing, setActiveKing] = useState<string | null>(null);
   const isNepali = useLocale() === 'np';
+  const history = KINGS_HISTORY[isNepali ? 'np' : 'en'];
+  const toLatin = (bs: string) => bs.replace(/[०-९]/g, (d) => String('०१२३४५६७८९'.indexOf(d)));
   
   // Get all kings IDs in chronological order
   const kingsIds = [
@@ -101,7 +103,7 @@ export default function KingsOfNepalBlog() {
         </div>
         
         {/* Main content */}
-        <div className="flex-1 px-4 py-8">
+        <div className="min-w-0 flex-1 px-4 py-8">
           
           <div className="max-w-5xl mx-auto">
           <div className="inline-block">
@@ -125,6 +127,27 @@ export default function KingsOfNepalBlog() {
               </div>
             </div>
             
+            <section aria-labelledby="quick-answers" className="mb-14">
+              <h2 id="quick-answers" className="mb-4 text-2xl font-bold text-gray-900">{history.answersTitle}</h2>
+              <dl className="grid gap-4 md:grid-cols-2">
+                {history.answers.map(([question, answer]) => (
+                  <div key={question} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                    <dt className="font-semibold text-gray-900">{question}</dt>
+                    <dd className="mt-2 leading-relaxed text-gray-700">{answer}</dd>
+                  </div>
+                ))}
+                <div className="rounded-xl bg-gradient-to-br from-blue-600 to-red-500 p-4 text-white shadow-md">
+                  <dt className="font-semibold">{history.quizTitle}</dt>
+                  <dd className="mt-2">
+                    <p>{history.quizText}</p>
+                    <Link href="/kings-of-nepal" className="mt-3 inline-block rounded-full bg-white px-5 py-3 font-semibold text-blue-700 hover:bg-blue-50">
+                      {history.quizButton} →
+                    </Link>
+                  </dd>
+                </div>
+              </dl>
+            </section>
+
             {/* Summary table: all 12 kings with exact reign dates (lib/kings.ts) */}
             <section aria-labelledby="kings-table" className="mb-14">
               <h2 id="kings-table" className="text-2xl font-bold text-gray-900 mb-3">
@@ -138,13 +161,15 @@ export default function KingsOfNepalBlog() {
                       <th scope="col" className="px-3 py-2 font-semibold">{isNepali ? 'राजा' : 'King'}</th>
                       <th scope="col" className="px-3 py-2 font-semibold">{isNepali ? 'शासनकाल (वि.सं.)' : 'Reign (AD)'}</th>
                       <th scope="col" className="px-3 py-2 font-semibold">{isNepali ? 'शासनकाल (ई.सं.)' : 'Reign (BS)'}</th>
+                      <th scope="col" className="px-3 py-2 font-semibold">{isNepali ? 'नाता' : 'Family'}</th>
                       <th scope="col" className="px-3 py-2 font-semibold">{isNepali ? 'टिप्पणी' : 'Note'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100 bg-white">
                     {KING_REIGNS.map((reign, index) => {
                       const ad = `${reign.startAd} – ${reign.endAd}`;
-                      const bs = reign.startBs === reign.endBs ? `वि.सं. ${reign.startBs}` : `वि.सं. ${reign.startBs}–${reign.endBs}`;
+                      const years = reign.startBs === reign.endBs ? reign.startBs : `${reign.startBs}–${reign.endBs}`;
+                      const bs = isNepali ? `वि.सं. ${years}` : `${toLatin(years)} BS`;
                       return (
                         <tr key={reign.id}>
                           <td className="px-3 py-2 text-gray-500">{isNepali ? '०१२३४५६७८९'.split('').reduce((s, d, i) => s.replaceAll(String(i), d), String(index + 1)) : index + 1}</td>
@@ -155,6 +180,7 @@ export default function KingsOfNepalBlog() {
                           </th>
                           <td className="px-3 py-2 text-gray-700 whitespace-nowrap">{isNepali ? bs : ad}</td>
                           <td className="px-3 py-2 text-gray-700 whitespace-nowrap">{isNepali ? ad : bs}</td>
+                          <td className="px-3 py-2 text-gray-700">{isNepali ? reign.family.np : reign.family.en}</td>
                           <td className="px-3 py-2 text-gray-600">{reign.note ? (isNepali ? reign.note.np : reign.note.en) : ''}</td>
                         </tr>
                       );
@@ -167,6 +193,18 @@ export default function KingsOfNepalBlog() {
                   ? 'ई.सं. मितिहरू: विकिपिडिया, १६ नोभेम्बर २०२६ मा हेरिएको। वि.सं. वर्ष ती मितिबाट निकालिएका।'
                   : 'AD dates: Wikipedia, checked 16 November 2026. BS years are worked out from those dates.'}
               </p>
+            </section>
+
+            <section aria-labelledby="timeline" className="mb-14">
+              <h2 id="timeline" className="mb-4 text-2xl font-bold text-gray-900">{history.timelineTitle}</h2>
+              <ol className="space-y-4 border-l-2 border-blue-200 pl-5">
+                {history.timeline.map(([year, event]) => (
+                  <li key={year}>
+                    <p className="font-semibold text-blue-700">{year}</p>
+                    <p className="text-gray-700">{event}</p>
+                  </li>
+                ))}
+              </ol>
             </section>
 
             {/* Kings List */}
@@ -224,6 +262,21 @@ export default function KingsOfNepalBlog() {
                 </div>
               ))}
             </div>
+
+            <section aria-labelledby="before-shah" className="mt-16">
+              <h2 id="before-shah" className="mb-2 text-2xl font-bold text-gray-900">{history.beforeTitle}</h2>
+              <p className="mb-4 max-w-3xl leading-relaxed text-gray-700">{history.beforeIntro}</p>
+              <div className="mb-8 grid gap-4 md:grid-cols-2">
+                {history.before.map(([name, period, text]) => (
+                  <div key={name} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+                    <h3 className="font-semibold text-gray-900">{name}</h3>
+                    <p className="text-sm text-blue-700">{period}</p>
+                    <p className="mt-2 leading-relaxed text-gray-700">{text}</p>
+                  </div>
+                ))}
+              </div>
+              <SourceLinks title={history.sourcesTitle} pages={KINGS_SOURCES} />
+            </section>
           </div>
         </div>
         

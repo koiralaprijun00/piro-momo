@@ -180,7 +180,7 @@ export const ABOUT_COPY: Record<string, Record<SiteLocale, AboutCopy>> = {
     en: {
       heading: 'About Firsts of Nepal',
       paragraphs: [
-        'Firsts of Nepal is a collection of the people who did something first in Nepal, from the first president to pioneering athletes, scientists and artists.',
+        'Firsts of Nepal is a collection of the people who did something first in Nepal, from the first president and the first airline pilots to climbers, films and institutions. Every entry links to its source.',
         'Browse by category, then take the 8-question quiz to see how many firsts you remember.',
         "Pick a topic and cover the answer before reading it. For each person, try recalling both the achievement and the year.",
       ],
@@ -188,7 +188,7 @@ export const ABOUT_COPY: Record<string, Record<SiteLocale, AboutCopy>> = {
     np: {
       heading: 'नेपालका पहिलोहरूको बारेमा',
       paragraphs: [
-        'नेपालका पहिलोहरू नेपालमा कुनै काम पहिलो पटक गर्ने व्यक्तिहरूको संग्रह हो, पहिलो राष्ट्रपतिदेखि अग्रगामी खेलाडी, वैज्ञानिक र कलाकारसम्म।',
+        'नेपालका पहिलोहरू नेपालमा कुनै काम पहिलो पटक गर्ने व्यक्तिहरूको संग्रह हो, पहिलो राष्ट्रपतिदेखि पाइलट, आरोही, चलचित्र र संस्थासम्म। हरेक प्रविष्टिमा स्रोत दिइएको छ।',
         'विधा अनुसार हेर्नुहोस्, अनि ८ प्रश्नको क्विज खेलेर कति याद रह्यो जाँच्नुहोस्।',
         "विषय छानेर उत्तर छोप्नुहोस्। हरेक व्यक्तिले के काम कहिले गरे भनेर सम्झने प्रयास गर्नुहोस्।",
       ],
