@@ -79,6 +79,9 @@ function messageFor(error: unknown): string {
       case 'auth/popup-closed-by-user':
       case 'auth/cancelled-popup-request':
         return 'Sign-in was cancelled, so the account was not deleted.';
+      case 'auth/network-request-failed':
+      case 'unavailable':
+        return 'Could not connect. Check your internet connection and try again.';
       case 'auth/requires-recent-login':
         return 'For your security, please sign out, sign in again, and then delete your account.';
       case 'permission-denied':

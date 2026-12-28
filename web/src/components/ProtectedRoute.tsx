@@ -8,11 +8,12 @@ export default function ProtectedRoute({ children, locale }: { children: React.R
   const { status } = useAuth();
   const router = useRouter();
 
+  // `replace`, not `push`: otherwise Back returns here and is sent forward again, forever.
   useEffect(() => {
     if (status === 'signedOut') {
-      router.push(`/${locale}/auth/signin`);
+      router.replace(`/${locale}/auth/signin`);
     } else if (status === 'unverified') {
-      router.push(`/${locale}/auth/verify-email`);
+      router.replace(`/${locale}/auth/verify-email`);
     }
   }, [status, router, locale]);
 

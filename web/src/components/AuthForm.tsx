@@ -58,10 +58,10 @@ export default function AuthForm({ locale, defaultMode = 'signin' }: AuthFormPro
           const userCredential = await createUserWithEmailAndPassword(auth, email, password);
           await updateProfile(userCredential.user, { displayName });
           await sendEmailVerification(userCredential.user);
-          router.push(`/${locale}/auth/verify-email`);
+          router.replace(`/${locale}/auth/verify-email`);
         } else {
           await signInWithEmailAndPassword(auth, email, password);
-          router.push(`/${locale}/profile`);
+          router.replace(`/${locale}/profile`);
         }
       } catch (err) {
         throw toFormError(err);
@@ -74,7 +74,7 @@ export default function AuthForm({ locale, defaultMode = 'signin' }: AuthFormPro
     void request.run(async () => {
       try {
         await signInWithPopup(auth, provider);
-        router.push(`/${locale}/profile`);
+        router.replace(`/${locale}/profile`);
       } catch (err) {
         throw toFormError(err);
       }
@@ -96,6 +96,8 @@ export default function AuthForm({ locale, defaultMode = 'signin' }: AuthFormPro
       case 'auth/wrong-password':
       case 'auth/invalid-credential':
         return 'Invalid email or password.';
+      case 'auth/network-request-failed':
+        return 'Could not connect. Check your internet connection and try again.';
       case 'auth/popup-closed-by-user':
         return 'Sign-in popup was closed.';
       case 'auth/account-exists-with-different-credential':

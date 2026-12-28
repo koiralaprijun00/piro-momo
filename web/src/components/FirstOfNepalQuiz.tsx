@@ -1,8 +1,8 @@
-/* eslint-disable react-hooks/set-state-in-effect */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { X, Check, XCircle, BookOpen } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { STORAGE_KEYS, readSaved, writeSaved, type SavedFirstOfNepal } from '@/lib/storage';
+import { STORAGE_KEYS, savedNumber, type SavedFirstOfNepal } from '@/lib/storage';
+import { useSavedGame } from '@/hooks/useSavedGame';
 
 interface QuizQuestion {
   question: string;
@@ -22,30 +22,23 @@ export default function FirstOfNepalQuiz({ locale }: FirstOfNepalQuizProps) {
   const [quizzesCompleted, setQuizzesCompleted] = useState(0);
   // asking ──answer──▶ feedback ──next──▶ asking … last question ──▶ result ──reset──▶ asking
   const [phase, setPhase] = useState<'asking' | 'feedback' | 'result'>('asking');
+  // Whether the answer now on screen was right. The score can't tell: one early miss would
+  // make every later right answer look wrong.
+  const [lastCorrect, setLastCorrect] = useState(false);
   const showResult = phase === 'result';
   const showFeedback = phase === 'feedback';
   const [quizQuestions, setQuizQuestions] = useState<QuizQuestion[]>([]);
 
-    // Load from localStorage
-  useEffect(() => {
-    const parsed = readSaved<SavedFirstOfNepal>(STORAGE_KEYS.firstOfNepal);
-    if (parsed) {
-        setHighScore(parsed.highScore || 0);
-        setQuizzesCompleted(parsed.quizzesCompleted || 0);
-    }
-  }, []);
+  useSavedGame<SavedFirstOfNepal>({
+    key: STORAGE_KEYS.firstOfNepal,
+    value: { highScore, quizzesCompleted },
+    hasProgress: highScore > 0 || quizzesCompleted > 0,
+    restore: (saved) => {
+      setHighScore(savedNumber(saved?.highScore));
+      setQuizzesCompleted(savedNumber(saved?.quizzesCompleted));
+    },
+  });
 
-  // Save to localStorage
-  useEffect(() => {
-    if (highScore > 0 || quizzesCompleted > 0) {
-        writeSaved<SavedFirstOfNepal>(STORAGE_KEYS.firstOfNepal, {
-            highScore,
-            quizzesCompleted,
-            lastPlayed: new Date().toISOString()
-        });
-    }
-  }, [highScore, quizzesCompleted]);
-  
   const MAX_QUESTIONS = 8; // Limit to 8 questions
   
   const t = useTranslations('firstsOfNepal');
@@ -102,6 +95,7 @@ export default function FirstOfNepalQuiz({ locale }: FirstOfNepalQuizProps) {
       userAnswerLower === correctFirstNameLower || // First name only in English
       (currentQuestion && isMatchingInNepali(userAnswerLower, currentQuestion)); // Check for Nepali match
     
+    setLastCorrect(Boolean(isCorrect));
     if (isCorrect) {
       setScore(score + 1);
     }
@@ -197,24 +191,24 @@ export default function FirstOfNepalQuiz({ locale }: FirstOfNepalQuizProps) {
                   />
                   {showFeedback && (
                     <div className={`p-2.5 rounded-lg ${
-                      score > 0 && (currentQuestionIndex === 0 || score > currentQuestionIndex)
+                      lastCorrect
                         ? 'bg-green-100 text-green-800 border-2 border-green-500'
                         : 'bg-red-100 text-red-800 border-2 border-red-500'
                     }`}>
                       <div className="flex flex-col space-y-2">
                         <div className="flex items-center">
-                          {score > 0 && (currentQuestionIndex === 0 || score > currentQuestionIndex) ? (
+                          {lastCorrect ? (
                             <Check className="mr-2" size={16} />
                           ) : (
                             <XCircle className="mr-2" size={16} />
                           )}
                           <span>
-                            {score > 0 && (currentQuestionIndex === 0 || score > currentQuestionIndex)
+                            {lastCorrect
                               ? locale === 'en' ? "Correct!" : "सही!"
                               : locale === 'en' ? "Incorrect" : "गलत"}
                           </span>
                         </div>
-                        {!(score > 0 && (currentQuestionIndex === 0 || score > currentQuestionIndex)) && (
+                        {!lastCorrect && (
                           <div className="text-sm">
                             {locale === 'en' 
                               ? `The correct answer is: ${currentQuestion?.correctAnswer}`

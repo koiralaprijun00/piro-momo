@@ -6,7 +6,8 @@ import Image from 'next/image';
 import { districtData } from '../../data/district-data';
 import AdSenseGoogle from '@/components/AdSenseGoogle';
 import { districtReducer, initialDistrictState, districtScore, optionIdsFor } from '@/lib/games/districts';
-import { STORAGE_KEYS, readSaved, writeSaved, type SavedNameDistricts } from '@/lib/storage';
+import { STORAGE_KEYS, savedNumber, savedStrings, type SavedNameDistricts } from '@/lib/storage';
+import { useSavedGame } from '@/hooks/useSavedGame';
 
 const TOTAL_DISTRICTS = districtData.length;
 
@@ -91,30 +92,18 @@ const NepalDistrictQuiz: React.FC = () => {
     }
   }, [allIds]);
 
-  // On first load: resume saved progress (with a running clock) or start a new game.
-  const restored = useRef(false);
-  useEffect(() => {
-    const saved = readSaved<SavedNameDistricts>(STORAGE_KEYS.nameDistricts);
-    const savedIds = Array.isArray(saved?.correctGuesses) ? saved.correctGuesses : [];
-    if (savedIds.length > 0) {
-      dispatch({ type: 'RESUME', order: shuffleArray(allIds), correctIds: savedIds, bestStreak: saved?.bestStreak || 0 });
-    } else {
-      dispatch({ type: 'START', order: shuffleArray(allIds) });
-    }
-    restored.current = true;
-  }, [allIds]);
-
-  // Save progress (same key and shape as before).
-  useEffect(() => {
-    if (!restored.current) return;
-    if (correctGuesses.length > 0 || bestStreak > 0) {
-      writeSaved<SavedNameDistricts>(STORAGE_KEYS.nameDistricts, {
-        correctGuesses,
-        bestStreak,
-        lastPlayed: new Date().toISOString(),
-      });
-    }
-  }, [correctGuesses, bestStreak]);
+  useSavedGame<SavedNameDistricts>({
+    key: STORAGE_KEYS.nameDistricts,
+    value: { correctGuesses, bestStreak },
+    hasProgress: correctGuesses.length > 0 || bestStreak > 0,
+    restore: (saved, reason) => {
+      const correctIds = savedStrings(saved?.correctGuesses).filter((id) => districtById.has(id));
+      const best = savedNumber(saved?.bestStreak);
+      // Another tab's progress joins this game; it must not reshuffle it or reset its clock.
+      if (reason === 'sync') dispatch({ type: 'SYNC', correctIds, bestStreak: best });
+      else dispatch({ type: 'RESUME', order: shuffleArray(allIds), correctIds, bestStreak: best });
+    },
+  });
 
   // Game clock: runs until the game is finished, and stops when leaving the page.
   const isRunning = phase !== 'finished';

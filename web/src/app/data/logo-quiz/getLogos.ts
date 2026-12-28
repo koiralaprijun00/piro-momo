@@ -40,7 +40,7 @@ const logoData: Record<string, Logo[]> = {
       { id: 'global_ime', name: 'Global IME Bank', imagePath: '/yo-chineu/global-ime.png', difficulty: 'medium', category: 'banking', acceptableAnswers: ['Global IME', 'Global IME Bank'] },
       { id: 'goldstar', name: 'Goldstar', imagePath: '/yo-chineu/goldstar.png', difficulty: 'easy', category: 'retail', acceptableAnswers: ['Goldstar', 'Goldstar Shoes'] },
       { id: 'kantipur', name: 'Kantipur', imagePath: '/yo-chineu/kantipur.png', difficulty: 'easy', category: 'media', acceptableAnswers: ['Kantipur', 'KMG', 'Kantipur Media Group'] },
-      { id: 'ronb', name: 'RONB', imagePath: '/yo-chineu/ronb.png', difficulty: 'easy', category: 'media', acceptableAnswers: ['RONB', 'Routine of Nepal Banda'] },
+      { id: 'ronb', name: 'RONB', imagePath: '/yo-chineu/ronb.jpg', difficulty: 'easy', category: 'media', acceptableAnswers: ['RONB', 'Routine of Nepal Banda'] },
       { id: 'ime_pay', name: 'IME Pay', imagePath: '/yo-chineu/ime-pay.png', difficulty: 'easy', category: 'fintech', acceptableAnswers: ['IME Pay', 'IMEPay'] },
       { id: 'foodmandu', name: 'Foodmandu', imagePath: '/yo-chineu/foodmandu.png', difficulty: 'medium', category: 'delivery', acceptableAnswers: ['Foodmandu'] },
       { id: 'hamrobazar', name: 'Hamrobazar', imagePath: '/yo-chineu/hamrobazar.png', difficulty: 'medium', category: 'ecommerce', acceptableAnswers: ['Hamrobazar', 'Hamro Bazar'] },
@@ -59,10 +59,7 @@ const logoData: Record<string, Logo[]> = {
       { id: 'mega_bank', name: 'Mega Bank', imagePath: '/yo-chineu/mega-bank.png', difficulty: 'medium', category: 'banking', acceptableAnswers: ['Mega Bank', 'Mega'] },
       { id: 'machhapuchhre', name: 'Machhapuchhre Bank', imagePath: '/yo-chineu/machhapuchhre.png', difficulty: 'hard', category: 'banking', acceptableAnswers: ['Machhapuchhre', 'Machhapuchhre Bank', 'MBL'] },
       { id: 'vianet', name: 'Vianet', imagePath: '/yo-chineu/vianet.png', difficulty: 'medium', category: 'internet', acceptableAnswers: ['Vianet'] },
-      { id: 'sastodeal', name: 'SastoDeal', imagePath: '/yo-chineu/sastodeal.png', difficulty: 'medium', category: 'ecommerce', acceptableAnswers: ['SastoDeal', 'Sasto Deal'] },
-      { id: 'indrive', name: 'InDrive', imagePath: '/yo-chineu/indrive.png', difficulty: 'easy', category: 'ride-sharing', acceptableAnswers: ['InDrive', 'inDrive'] },
       { id: 'hamro_patro', name: 'Hamro Patro', imagePath: '/yo-chineu/hamro-patro.png', difficulty: 'easy', category: 'app', acceptableAnswers: ['Hamro Patro', 'HamroPatro'] },
-      { id: 'nepal_bank', name: 'Nepal Bank', imagePath: '/yo-chineu/nepal-bank.png', difficulty: 'hard', category: 'banking', acceptableAnswers: ['Nepal Bank', 'NBL', 'Nepal Bank Limited'] },
       { id: 'adbl', name: 'ADBL', imagePath: '/yo-chineu/adbl.png', difficulty: 'hard', category: 'banking', acceptableAnswers: ['ADBL', 'Agriculture Development Bank'] }
     ],
     np: [
@@ -94,7 +91,7 @@ const logoData: Record<string, Logo[]> = {
       { id: 'global_ime', name: 'ग्लोबल आइएमई बैंक', imagePath: '/yo-chineu/global-ime.png', difficulty: 'medium', category: 'बैंकिङ', acceptableAnswers: ['ग्लोबल आइएमई', 'Global IME'] },
       { id: 'goldstar', name: 'गोल्डस्टार', imagePath: '/yo-chineu/goldstar.png', difficulty: 'easy', category: 'रिटेल', acceptableAnswers: ['गोल्डस्टार', 'Goldstar'] },
       { id: 'kantipur', name: 'कान्तिपुर', imagePath: '/yo-chineu/kantipur.png', difficulty: 'easy', category: 'मिडिया', acceptableAnswers: ['कान्तिपुर', 'Kantipur'] },
-      { id: 'ronb', name: 'आरओएनबी', imagePath: '/yo-chineu/ronb.png', difficulty: 'easy', category: 'मिडिया', acceptableAnswers: ['आरओएनबी', 'RONB', 'रुटिन अफ नेपाल बन्द'] },
+      { id: 'ronb', name: 'आरओएनबी', imagePath: '/yo-chineu/ronb.jpg', difficulty: 'easy', category: 'मिडिया', acceptableAnswers: ['आरओएनबी', 'RONB', 'रुटिन अफ नेपाल बन्द'] },
       { id: 'ime_pay', name: 'आइएमई पे', imagePath: '/yo-chineu/ime-pay.png', difficulty: 'easy', category: 'फिन्टेक', acceptableAnswers: ['आइएमई पे', 'IME Pay'] },
       { id: 'foodmandu', name: 'फूडमान्डु', imagePath: '/yo-chineu/foodmandu.png', difficulty: 'medium', category: 'डेलिभरी', acceptableAnswers: ['फूडमान्डु', 'Foodmandu'] },
       { id: 'hamrobazar', name: 'हाम्रोबजार', imagePath: '/yo-chineu/hamrobazar.png', difficulty: 'medium', category: 'ई-कमर्स', acceptableAnswers: ['हाम्रोबजार', 'Hamrobazar'] },
@@ -113,10 +110,7 @@ const logoData: Record<string, Logo[]> = {
       { id: 'mega_bank', name: 'मेगा बैंक', imagePath: '/yo-chineu/mega-bank.png', difficulty: 'medium', category: 'बैंकिङ', acceptableAnswers: ['मेगा बैंक', 'Mega Bank'] },
       { id: 'machhapuchhre', name: 'माछापुच्छ्रे बैंक', imagePath: '/yo-chineu/machhapuchhre.png', difficulty: 'hard', category: 'बैंकिङ', acceptableAnswers: ['माछापुच्छ्रे', 'Machhapuchhre Bank'] },
       { id: 'vianet', name: 'भियानेट', imagePath: '/yo-chineu/vianet.png', difficulty: 'medium', category: 'इन्टरनेट', acceptableAnswers: ['भियानेट', 'Vianet'] },
-      { id: 'sastodeal', name: 'सस्तो डिल', imagePath: '/yo-chineu/sastodeal.png', difficulty: 'medium', category: 'ई-कमर्स', acceptableAnswers: ['सस्तो डिल', 'SastoDeal'] },
-      { id: 'indrive', name: 'इनड्राइभ', imagePath: '/yo-chineu/indrive.png', difficulty: 'easy', category: 'सवारी सेवा', acceptableAnswers: ['इनड्राइभ', 'InDrive'] },
       { id: 'hamro_patro', name: 'हाम्रो पात्रो', imagePath: '/yo-chineu/hamro-patro.png', difficulty: 'easy', category: 'एप', acceptableAnswers: ['हाम्रो पात्रो', 'Hamro Patro'] },
-      { id: 'nepal_bank', name: 'नेपाल बैंक', imagePath: '/yo-chineu/nepal-bank.png', difficulty: 'hard', category: 'बैंकिङ', acceptableAnswers: ['नेपाल बैंक', 'Nepal Bank'] },
       { id: 'adbl', name: 'एडीबीएल', imagePath: '/yo-chineu/adbl.png', difficulty: 'hard', category: 'बैंकिङ', acceptableAnswers: ['एडीबीएल', 'ADBL', 'कृषि विकास बैंक'] }
     ]
   };

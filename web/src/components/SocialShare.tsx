@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { FiShare2, FiTwitter, FiFacebook } from 'react-icons/fi';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useTranslations } from 'next-intl';
+import { isShareCancelled } from '@/lib/share';
 
 interface ShareButtonProps {
   url?: string;               // URL to share (defaults to current URL)
@@ -98,6 +99,8 @@ export default function SocialShare({
         });
         handleShareComplete();
       } catch (err) {
+        // Closed by the visitor, or pressed twice: nothing went wrong.
+        if (isShareCancelled(err)) return;
         console.error('Error sharing:', err);
         setIsOpen(true); // Fall back to our custom sharing options
       }

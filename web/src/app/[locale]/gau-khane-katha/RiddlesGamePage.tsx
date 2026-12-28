@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useReducer, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useReducer } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import type { Riddle } from '../../data/gau-khane-katha/gau-khane-katha-type';
 import { ImSpinner8 } from 'react-icons/im';
@@ -14,7 +14,9 @@ import {
   currentRiddleIndex,
   MAX_RIDDLE_ATTEMPTS,
 } from '@/lib/games/riddles';
-import { STORAGE_KEYS, readSaved, writeSaved, type SavedGauKhaneKatha } from '@/lib/storage';
+import { STORAGE_KEYS, savedNumber, savedStrings, type SavedGauKhaneKatha } from '@/lib/storage';
+import { lengthProblem } from '@/lib/limits';
+import { useSavedGame } from '@/hooks/useSavedGame';
 import { useRequest, ensureOk } from '@/lib/requestStatus';
 
 const StatBadges = ({ score, streak }: { score: number; streak: number }) => (
@@ -64,44 +66,30 @@ export default function RiddlesGamePage({ localeRiddles }: { localeRiddles: Ridd
   const [riddle, setRiddle] = useState<string>('');
   const [showInput, setShowInput] = useState<boolean>(false);
   const submission = useRequest({ resetAfterMs: 3000 });
+  const isSubmitting = submission.isSubmitting;
+  const submitted = submission.isSuccess;
 
   const riddleIds = useMemo(() => localeRiddles.map((r) => r.id), [localeRiddles]);
 
-  // Restore saved stats once.
-  const restored = useRef(false);
-  useEffect(() => {
-    const saved = readSaved<SavedGauKhaneKatha>(STORAGE_KEYS.gauKhaneKatha);
-    if (saved) {
+  useSavedGame<SavedGauKhaneKatha>({
+    key: STORAGE_KEYS.gauKhaneKatha,
+    value: { score, streak, bestStreak, answeredRiddles: answeredIds },
+    hasProgress: score > 0 || answeredIds.length > 0,
+    restore: (saved) =>
       dispatch({
         type: 'RESTORE',
-        score: saved.score || 0,
-        streak: saved.streak || 0,
-        bestStreak: saved.bestStreak || 0,
-        answeredIds: Array.isArray(saved.answeredRiddles) ? saved.answeredRiddles : [],
-      });
-    }
-    restored.current = true;
-  }, []);
+        score: savedNumber(saved?.score),
+        streak: savedNumber(saved?.streak),
+        bestStreak: savedNumber(saved?.bestStreak),
+        answeredIds: savedStrings(saved?.answeredRiddles),
+      }),
+  });
 
   // Shuffle a new order whenever the language changes.
   useEffect(() => {
     const order = shuffleArray(Array.from({ length: localeRiddles.length }, (_, i) => i));
     dispatch({ type: 'START', order, ids: riddleIds });
   }, [localeRiddles, riddleIds]);
-
-  // Save stats (same key and shape as before).
-  useEffect(() => {
-    if (!restored.current) return;
-    if (score > 0 || answeredIds.length > 0) {
-      writeSaved<SavedGauKhaneKatha>(STORAGE_KEYS.gauKhaneKatha, {
-        score,
-        streak,
-        bestStreak,
-        answeredRiddles: answeredIds,
-        lastPlayed: new Date().toISOString(),
-      });
-    }
-  }, [score, streak, bestStreak, answeredIds]);
 
   const riddleIndex = currentRiddleIndex(game);
   const currentRiddle = riddleIndex !== null ? localeRiddles[riddleIndex] : undefined;
@@ -110,8 +98,8 @@ export default function RiddlesGamePage({ localeRiddles }: { localeRiddles: Ridd
   const isCorrect = outcome === 'correct';
 
   const checkAnswer = () => {
-    if (!currentRiddle) return;
     const answer = userAnswer.toLowerCase().trim();
+    if (!currentRiddle || !answer) return;
     const correct =
       answer === currentRiddle.answer.toLowerCase() ||
       (locale === 'np' && !!currentRiddle.answerEn && answer === currentRiddle.answerEn.toLowerCase());
@@ -133,7 +121,12 @@ export default function RiddlesGamePage({ localeRiddles }: { localeRiddles: Ridd
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const ok = await submission.run(async () => {
+      const problem =
+        lengthProblem(locale === 'np' ? 'नाम' : 'Your name', fullName, 'fullName', locale) ??
+        lengthProblem(locale === 'np' ? 'गाउँखाने कथा' : 'Your riddle', riddle, 'riddle', locale);
+      if (problem) throw new Error(problem);
       const response = await fetch('/api/submit-riddle', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -141,7 +134,8 @@ export default function RiddlesGamePage({ localeRiddles }: { localeRiddles: Ridd
       });
       await ensureOk(
         response,
-        locale === 'np' ? 'पठाउन सकिएन। फेरि प्रयास गर्नुहोस्।' : 'Could not submit your riddle. Please try again.'
+        locale === 'np' ? 'पठाउन सकिएन। फेरि प्रयास गर्नुहोस्।' : 'Could not submit your riddle. Please try again.',
+        locale
       );
     });
     if (ok) {
@@ -150,9 +144,6 @@ export default function RiddlesGamePage({ localeRiddles }: { localeRiddles: Ridd
       setRiddle('');
     }
   };
-  const isSubmitting = submission.isSubmitting;
-  const submitted = submission.isSuccess;
-
   if (!currentRiddle) {
     return (
       <div className="min-h-screen flex items-center justify-center">

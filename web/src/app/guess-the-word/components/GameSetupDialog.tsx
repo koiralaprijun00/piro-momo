@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useGameState } from '../context'; // Corrected path
 import { useWordSelection } from '../hooks'; // Corrected path
 import TimerSelector from './TimerSelector'; // Updated path
+import { isKeyForSomethingElse } from '@/lib/keyboard';
 import { Dialog, DialogContentNoClose, DialogHeader, DialogTitle, DialogDescription } from './ui/dialog'; // Updated path
 import type { WordDifficulty } from '../types'; // Corrected path
 
@@ -15,6 +16,7 @@ export const GameSetupDialog: React.FC = () => { // Renamed component
   const [selectedTimer, setSelectedTimer] = useState<number>(10); // Default value
   const [selectedDifficulty, setSelectedDifficulty] = useState<WordDifficulty>('medium'); // Default value
 
+  const startButtonRef = useRef<HTMLButtonElement>(null);
   const gameSettingsRef = useRef<{ timerDuration: number, difficulty: WordDifficulty } | null>(null);
 
   const handleConfirmSettingsAndStart = useCallback(() => {
@@ -36,7 +38,7 @@ export const GameSetupDialog: React.FC = () => { // Renamed component
   // Effect for Enter key listener
   useEffect(() => {
     const handleKeyPress = (event: KeyboardEvent) => {
-      if (event.key === 'Enter' && !state.sessionStarted) {
+      if (event.key === 'Enter' && !state.sessionStarted && !isKeyForSomethingElse(event)) {
         event.preventDefault();
         handleConfirmSettingsAndStart();
       }
@@ -67,6 +69,11 @@ export const GameSetupDialog: React.FC = () => { // Renamed component
           border: 0,
         }}
         aria-describedby="game-setup-description"
+        // Focus "Start Learning" first, so pressing Enter straight away starts the game.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          startButtonRef.current?.focus({ preventScroll: true });
+        }}
       >
         <div style={{
           background: '#fff',
@@ -127,6 +134,7 @@ export const GameSetupDialog: React.FC = () => { // Renamed component
             selectedDifficulty={selectedDifficulty}
             onDifficultyChange={setSelectedDifficulty}
             onStartGame={handleConfirmSettingsAndStart} 
+            startButtonRef={startButtonRef}
           />
         </div>
       </DialogContentNoClose>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useReducer } from 'react';
 import { useTranslations, useLocale } from "next-intl";
 import { getFestivalsByLocale } from "@/app/data/guess-festival/getFestivals"; // Import utility
 import { Festival } from "@/app/data/guess-festival/festival"; // Import Festival type
@@ -14,7 +14,9 @@ import {
   type FestivalMode,
   type Round,
 } from "@/lib/games/festival";
-import { STORAGE_KEYS, readSaved, writeSaved, type SavedGuessFestival } from "@/lib/storage";
+import { STORAGE_KEYS, savedNumber, savedStrings, type SavedGuessFestival } from "@/lib/storage";
+import { useSavedGame } from "@/hooks/useSavedGame";
+import { shareOrCopy } from "@/lib/share";
 
 // QuizSection Component
 interface QuizSectionProps {
@@ -200,40 +202,25 @@ export default function Home() {
     [festivalIds, festivals]
   );
 
-  // Restore saved stats once, then start the first round (and a new one when the language changes).
-  const restored = useRef(false);
-  useEffect(() => {
-    const saved = readSaved<SavedGuessFestival>(STORAGE_KEYS.guessFestival);
-    if (saved) {
+  useSavedGame<SavedGuessFestival>({
+    key: STORAGE_KEYS.guessFestival,
+    value: { score, streak, bestStreak, festivalHistory: history },
+    hasProgress: score > 0 || history.length > 0,
+    restore: (saved) =>
       dispatch({
         type: 'RESTORE',
-        score: saved.score || 0,
-        streak: saved.streak || 0,
-        bestStreak: saved.bestStreak || 0,
-        history: Array.isArray(saved.festivalHistory) ? saved.festivalHistory : [],
-      });
-    }
-    restored.current = true;
-  }, []);
+        score: savedNumber(saved?.score),
+        streak: savedNumber(saved?.streak),
+        bestStreak: savedNumber(saved?.bestStreak),
+        history: savedStrings(saved?.festivalHistory),
+      }),
+  });
 
+  // Start the first round, and a new one when the language changes.
   useEffect(() => {
     const first = buildRound([], null);
     if (first) dispatch({ type: 'NEXT_ROUND', round: first });
   }, [buildRound]);
-
-  // Save stats (same key and shape as before, so profile sync keeps working).
-  useEffect(() => {
-    if (!restored.current) return;
-    if (score > 0 || history.length > 0) {
-      writeSaved<SavedGuessFestival>(STORAGE_KEYS.guessFestival, {
-        score,
-        streak,
-        bestStreak,
-        festivalHistory: history,
-        lastPlayed: new Date().toISOString(),
-      });
-    }
-  }, [score, streak, bestStreak, history]);
 
   // Timed mode: one interval while a question is open. The reducer handles time running out.
   useEffect(() => {
@@ -258,7 +245,7 @@ export default function Home() {
           : "";
 
   const handleShareScore = async () => {
-    const shareMessage = t("shareMessage", {
+    const shareMessage = t("games.guessFestival.shareMessage", {
       score,
       url: "https://piromomo.com/guess-festival",
     });
@@ -268,18 +255,9 @@ export default function Home() {
       url: "https://piromomo.com/guess-festival",
     };
 
-    try {
-      if (navigator.share && navigator.canShare(shareData)) {
-        await navigator.share(shareData);
-      } else {
-        await navigator.clipboard.writeText(shareMessage);
-        alert(t("games.guessFestival.clipboardMessage"));
-      }
-    } catch (error) {
-      console.error("Sharing failed:", error);
-      await navigator.clipboard.writeText(shareMessage);
-      alert(t("games.guessFestival.clipboardMessage"));
-    }
+    const result = await shareOrCopy(shareData);
+    if (result === 'copied') alert(t("games.guessFestival.clipboardMessage"));
+    if (result === 'failed') alert(t("shareFailed"));
   };
 
   const handleGuess = (selectedOption: string) => {

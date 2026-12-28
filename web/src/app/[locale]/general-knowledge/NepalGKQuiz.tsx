@@ -1,7 +1,7 @@
 "use client";
 
 import { useGameAnalytics } from '@/lib/gameAnalytics';
-import { useState, useEffect, useMemo, useCallback, useReducer, useRef } from "react";
+import { useState, useEffect, useMemo, useCallback, useReducer } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import QuizSection from "../nepal-gk-components/QuizSection";
 import AdSenseGoogle from '@/components/AdSenseGoogle';
@@ -9,7 +9,9 @@ import GameButton from '@/components/ui/GameButton';
 import CustomDropdown from '@/components/ui/CustomDropdown';
 import ContainedConfetti from '@/lib/confetti';
 import { gkReducer, initialGkState, POINTS_PER_QUESTION } from '@/lib/games/generalKnowledge';
-import { STORAGE_KEYS, readSaved, writeSaved, type SavedGeneralKnowledge } from '@/lib/storage';
+import { STORAGE_KEYS, savedNumber, type SavedGeneralKnowledge } from '@/lib/storage';
+import { useSavedGame } from '@/hooks/useSavedGame';
+import { shareOrCopy } from '@/lib/share';
 
 export interface Question {
   id: string;
@@ -119,27 +121,18 @@ export default function NepalGKQuiz({ gkQuestions }: { gkQuestions: Question[] }
     dispatch({ type: 'NEW_DECK', deck: shuffleArray(filteredQuestions) });
   }, [filteredQuestions, analytics]);
 
-  // Restore lifetime stats once.
-  const restored = useRef(false);
-  useEffect(() => {
-    const saved = readSaved<SavedGeneralKnowledge>(STORAGE_KEYS.generalKnowledge);
-    if (saved) {
-      dispatch({ type: 'RESTORE', highScore: saved.highScore || 0, totalGamesPlayed: saved.totalGamesPlayed || 0 });
-    }
-    restored.current = true;
-  }, []);
-
-  // Save lifetime stats (same key and shape as before).
-  useEffect(() => {
-    if (!restored.current) return;
-    if (highScore > 0 || totalGamesPlayed > 0) {
-      writeSaved<SavedGeneralKnowledge>(STORAGE_KEYS.generalKnowledge, {
-        highScore,
-        totalGamesPlayed,
-        lastPlayed: new Date().toISOString(),
-      });
-    }
-  }, [highScore, totalGamesPlayed]);
+  // Lifetime stats
+  useSavedGame<SavedGeneralKnowledge>({
+    key: STORAGE_KEYS.generalKnowledge,
+    value: { highScore, totalGamesPlayed },
+    hasProgress: highScore > 0 || totalGamesPlayed > 0,
+    restore: (saved) =>
+      dispatch({
+        type: 'RESTORE',
+        highScore: savedNumber(saved?.highScore),
+        totalGamesPlayed: savedNumber(saved?.totalGamesPlayed),
+      }),
+  });
 
   const currentQuestion = shuffledQuestions[currentQuestionIndex];
   const feedbackState = {
@@ -182,29 +175,12 @@ export default function NepalGKQuiz({ gkQuestions }: { gkQuestions: Question[] }
   // Share score
   const handleShareScore = useCallback(async () => {
     const categoryText = selectedCategory === "all" ? "" : ` (${selectedCategory} category)`;
-    const shareMessage = t("nepalGk.shareMessage", {
-      score,
-      category: categoryText,
-      url: "https://piromomo.com/nepal-gk",
-    });
-
-    try {
-      if (navigator.share && navigator.canShare({ text: shareMessage })) {
-        await navigator.share({
-          title: t("nepalGk.shareScore"),
-          text: shareMessage,
-          url: "https://piromomo.com/nepal-gk",
-        });
-      } else {
-        await navigator.clipboard.writeText(shareMessage);
-        alert(t("nepalGk.clipboardMessage"));
-      }
-    } catch (error) {
-      console.error("Sharing failed:", error);
-      await navigator.clipboard.writeText(shareMessage);
-      alert(t("nepalGk.clipboardMessage"));
-    }
-  }, [score, selectedCategory, t]);
+    const url = `https://piromomo.com/${locale}/general-knowledge`;
+    const text = t("nepalGk.shareMessage", { score, category: categoryText, url });
+    const result = await shareOrCopy({ title: t("nepalGk.shareScore"), text, url });
+    if (result === 'copied') alert(t("nepalGk.clipboardMessage"));
+    if (result === 'failed') alert(t("shareFailed"));
+  }, [score, selectedCategory, locale, t]);
 
   return (
     <div className="min-h-screen w-full">

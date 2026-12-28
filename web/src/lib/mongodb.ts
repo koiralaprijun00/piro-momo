@@ -34,10 +34,18 @@ export const getMongoClient = (): Promise<MongoClient> => {
     }
 
     const client = new MongoClient(uri, options);
-    globalWithMongo._mongoClientPromise = client.connect().then((connectedClient) => {
-      globalWithMongo._mongoClient = connectedClient;
-      return connectedClient;
-    });
+    globalWithMongo._mongoClientPromise = client.connect().then(
+      (connectedClient) => {
+        globalWithMongo._mongoClient = connectedClient;
+        return connectedClient;
+      },
+      (error) => {
+        // Forget a failed attempt, so the next request connects again. Keeping it would make
+        // every later request fail until the server restarts.
+        globalWithMongo._mongoClientPromise = undefined;
+        throw error;
+      }
+    );
   }
 
   if (!globalWithMongo._mongoClientPromise) {

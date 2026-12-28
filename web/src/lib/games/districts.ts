@@ -5,6 +5,8 @@
  *     │  ▲                                    │
  *     │  └──WRONG / GO_TO (stay in playing)   └── all 77 named ──▶ finished
  *     └──TICK at 0s | GIVE_UP ──────────────────────────────────▶ finished
+ *   SYNC takes over progress made in another tab, without changing the phase or the clock
+ *   (unless that finishes the game). A finished game keeps its result.
  *   START (new game) and RESUME (saved progress) both enter `playing` with a running clock.
  *
  * `celebrating` locks input during the "Correct!" pause, so a second click
@@ -28,6 +30,7 @@ export interface DistrictState {
 export type DistrictEvent =
   | { type: 'START'; order: string[] }
   | { type: 'RESUME'; order: string[]; correctIds: string[]; bestStreak: number }
+  | { type: 'SYNC'; correctIds: string[]; bestStreak: number }
   | { type: 'TICK' }
   | { type: 'CORRECT'; districtId: string }
   | { type: 'WRONG' }
@@ -65,6 +68,17 @@ export function districtReducer(state: DistrictState, event: DistrictEvent): Dis
         ...initialDistrictState(event.order),
         phase: done ? 'finished' : 'playing',
         cursor: firstOpen >= 0 ? firstOpen : 0,
+        correctIds: event.correctIds,
+        bestStreak: event.bestStreak,
+      };
+    }
+
+    case 'SYNC': {
+      if (state.phase === 'finished') return state;
+      const done = state.order.length > 0 && state.order.every((id) => event.correctIds.includes(id));
+      return {
+        ...state,
+        phase: done ? 'finished' : state.phase,
         correctIds: event.correctIds,
         bestStreak: event.bestStreak,
       };

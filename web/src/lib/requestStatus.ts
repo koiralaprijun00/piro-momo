@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useLocale } from 'next-intl';
 
 /**
  * The one state machine every async form uses:
@@ -20,6 +21,22 @@ export type RequestStatus =
 
 export const IDLE: RequestStatus = { status: 'idle' };
 
+/** Browsers report "no connection" as a TypeError with a technical message ("Failed to fetch"). */
+const isOffline = (error: unknown) => error instanceof TypeError;
+
+const MESSAGES = {
+  en: {
+    offline: 'Could not connect. Check your internet connection and try again.',
+    tooMany: 'You have sent the most we can accept in one day. Please try again tomorrow.',
+  },
+  np: {
+    offline: 'जडान हुन सकेन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।',
+    tooMany: 'आजका लागि धेरै पठाइसक्नुभयो। भोलि फेरि प्रयास गर्नुहोस्।',
+  },
+};
+
+const messagesFor = (locale: string) => MESSAGES[locale === 'np' ? 'np' : 'en'];
+
 interface UseRequestOptions {
   /** When set, a successful request returns to `idle` after this many milliseconds. */
   resetAfterMs?: number;
@@ -33,6 +50,7 @@ interface UseRequestOptions {
  */
 export function useRequest(options: UseRequestOptions = {}) {
   const { resetAfterMs, fallbackError = 'Something went wrong. Please try again.' } = options;
+  const offlineError = messagesFor(useLocale()).offline;
   const [state, setState] = useState<RequestStatus>(IDLE);
   const mounted = useRef(true);
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -66,13 +84,15 @@ export function useRequest(options: UseRequestOptions = {}) {
         return true;
       } catch (error) {
         if (mounted.current) {
-          const message = error instanceof Error && error.message ? error.message : fallbackError;
+          const message = isOffline(error)
+            ? offlineError
+            : error instanceof Error && error.message ? error.message : fallbackError;
           setState({ status: 'error', message });
         }
         return false;
       }
     },
-    [resetAfterMs, fallbackError]
+    [resetAfterMs, fallbackError, offlineError]
   );
 
   return {
@@ -86,7 +106,8 @@ export function useRequest(options: UseRequestOptions = {}) {
 }
 
 /** Throws when a fetch response is not ok, so `useRequest` moves to `error`. */
-export async function ensureOk(response: Response, message: string): Promise<Response> {
+export async function ensureOk(response: Response, message: string, locale: string): Promise<Response> {
+  if (response.status === 429) throw new Error(messagesFor(locale).tooMany);
   if (!response.ok) throw new Error(message);
   return response;
 }

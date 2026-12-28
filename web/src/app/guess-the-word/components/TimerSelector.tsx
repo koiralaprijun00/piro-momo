@@ -10,6 +10,7 @@ interface TimerSelectorProps {
   selectedDifficulty: WordDifficulty;
   onDifficultyChange: (difficulty: WordDifficulty) => void;
   onStartGame: () => void;
+  startButtonRef?: React.Ref<HTMLButtonElement>;
 }
 
 const TIMER_OPTIONS = [
@@ -40,7 +41,8 @@ export default function TimerSelector({
   onTimerChange,
   selectedDifficulty,
   onDifficultyChange,
-  onStartGame
+  onStartGame,
+  startButtonRef
 }: TimerSelectorProps) {
   const handleStartGame = () => {
     onStartGame();
@@ -120,6 +122,7 @@ export default function TimerSelector({
 
         <div className="mt-8 pt-6 border-t border-gray-200">
           <Button 
+            ref={startButtonRef}
             onClick={handleStartGame} 
             className="w-full bg-gradient-to-br from-blue-500 via-purple-500 to-pink-400 hover:brightness-110 text-white py-3 text-lg font-semibold flex items-center justify-center gap-2 shadow-md border-0"
             aria-label="Start Learning Session"

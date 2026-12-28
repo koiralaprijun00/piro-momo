@@ -2,9 +2,10 @@ import { NextResponse } from 'next/server';
 import getMongoClient from '@/lib/mongodb';
 import { z } from 'zod';
 import { DAY_MS, getClientIp, invalidInput, isUnderRateLimit, readJson, tooManyRequests } from '@/lib/api';
+import { LIMITS } from '@/lib/limits';
 
 const FeedbackSchema = z.object({
-  feedback: z.string().trim().min(1, 'Feedback is required').max(2000, 'Feedback cannot exceed 2000 characters'),
+  feedback: z.string().trim().min(1, 'Feedback is required').max(LIMITS.feedback.max, `Feedback cannot exceed ${LIMITS.feedback.max} characters`),
   email: z.union([z.email('Invalid email address').max(200), z.literal(''), z.null()]).optional(),
 });
 

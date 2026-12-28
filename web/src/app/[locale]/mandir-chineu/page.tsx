@@ -1,4 +1,4 @@
-/* eslint-disable react-hooks/set-state-in-effect */
+ 
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -9,7 +9,10 @@ import AdSenseGoogle from '@/components/AdSenseGoogle';
 import GameButton from '@/components/ui/GameButton';
 import { CheckCircleIcon, XCircleIcon, RefreshCwIcon, AwardIcon, ShuffleIcon } from 'lucide-react';
 import Image from 'next/image';
-import { STORAGE_KEYS, readSaved, writeSaved, type SavedMandirChineu } from '@/lib/storage';
+import { STORAGE_KEYS, savedNumber, type SavedMandirChineu } from '@/lib/storage';
+import { useSavedGame } from '@/hooks/useSavedGame';
+import { isKeyForSomethingElse } from '@/lib/keyboard';
+import { shareOrCopy } from '@/lib/share';
 
 // Define categories
 const CATEGORIES = {
@@ -89,33 +92,21 @@ export default function GuessTempleGame() {
   const [completedRounds, setCompletedRounds] = useState<number>(0);
   const [roundsThisCategory, setRoundsThisCategory] = useState<number>(0);
 
-   // Load from localStorage
-   useEffect(() => {
-    const parsed = readSaved<SavedMandirChineu>(STORAGE_KEYS.mandirChineu);
-    if (parsed) {
-        {
-            // Only restore persistent stats, not current game state like isAnswered to avoid weird UI states
-            const savedScore = parsed.score || 0;
-            setScore(savedScore);
-            setHighScore(parsed.highScore || 0);
-            setCompletedRounds(parsed.completedRounds || 0);
-            // A saved score that already reached the target means the game was won.
-            if (savedScore >= WIN_SCORE) setRound({ phase: 'won' });
-        }
-    }
-  }, []);
-
-  // Save to localStorage
-  useEffect(() => {
-     if (score > 0 || highScore > 0) {
-        writeSaved<SavedMandirChineu>(STORAGE_KEYS.mandirChineu, {
-            score,
-            highScore,
-            completedRounds,
-            lastPlayed: new Date().toISOString()
-        });
-     }
-  }, [score, highScore, completedRounds]);
+  useSavedGame<SavedMandirChineu>({
+    key: STORAGE_KEYS.mandirChineu,
+    value: { score, highScore, completedRounds },
+    hasProgress: score > 0 || highScore > 0,
+    restore: (saved) => {
+      const savedScore = savedNumber(saved?.score);
+      setScore(savedScore);
+      setHighScore(savedNumber(saved?.highScore));
+      setCompletedRounds(savedNumber(saved?.completedRounds));
+      // A saved score that already reached the target means the game was won.
+      setRound((prev) =>
+        savedScore >= WIN_SCORE ? { phase: 'won' } : prev.phase === 'won' ? { phase: 'asking' } : prev
+      );
+    },
+  });
 
   const filteredTemples = React.useMemo(() => {
     if (selectedCategory === CATEGORIES.ALL) {
@@ -306,21 +297,19 @@ export default function GuessTempleGame() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        if (gameWon) {
-          restartGame();
-        } else if (isAnswered) {
-          handleNextTemple();
-        } else {
-          handleInputGuess();
-        }
+      // Typing an answer and pressing Enter is handled by the form. This shortcut is only for
+      // the answer and win screens, and leaves links, buttons and menus alone.
+      if (event.key !== 'Enter' || isKeyForSomethingElse(event)) return;
+      if (gameWon) {
+        restartGame();
+      } else if (isAnswered) {
+        handleNextTemple();
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isAnswered, handleNextTemple, gameWon, restartGame, handleInputGuess]);
+  }, [isAnswered, handleNextTemple, gameWon, restartGame]);
 
   const handleCategoryChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
     setSelectedCategory(event.target.value);
@@ -342,27 +331,13 @@ export default function GuessTempleGame() {
       url: 'https://piromomo.com/mandir-chineu',
     });
 
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: t('guessTemple.title', { defaultValue: 'Guess the Temple' }),
-          text: shareMessage,
-          url: 'https://piromomo.com/mandir-chineu',
-        });
-      } else {
-        await navigator.clipboard.writeText(shareMessage);
-        alert(t('guessTemple.clipboardMessage', { defaultValue: 'Score copied to clipboard!' }));
-      }
-    } catch (error) {
-      console.error('Sharing failed:', error);
-      try {
-        await navigator.clipboard.writeText(shareMessage);
-        alert(t('guessTemple.clipboardMessage', { defaultValue: 'Score copied to clipboard!' }));
-      } catch (copyError) {
-        console.error('Clipboard copy failed:', copyError);
-        alert(t('guessTemple.shareFailedError', {defaultValue: 'Could not share or copy score.'}));
-      }
-    }
+    const result = await shareOrCopy({
+      title: t('guessTemple.title', { defaultValue: 'Guess the Temple' }),
+      text: shareMessage,
+      url: 'https://piromomo.com/mandir-chineu',
+    });
+    if (result === 'copied') alert(t('guessTemple.clipboardMessage', { defaultValue: 'Score copied to clipboard!' }));
+    if (result === 'failed') alert(t('shareFailed'));
   };
 
   if (!isInitialized || (!currentTemple && templeIds.length > 0)) {

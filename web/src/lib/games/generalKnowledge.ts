@@ -55,8 +55,8 @@ export function gkReducer<Q extends GkQuestion>(state: GkState<Q>, event: GkEven
     case 'RESTORE':
       return {
         ...state,
-        highScore: Math.max(state.highScore, event.highScore),
-        totalGamesPlayed: Math.max(state.totalGamesPlayed, event.totalGamesPlayed),
+        highScore: event.highScore,
+        totalGamesPlayed: event.totalGamesPlayed,
       };
 
     case 'NEW_DECK':

@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import type { Riddle } from '@/app/data/gau-khane-katha/gau-khane-katha-type';
 import { RIDDLES_PER_PAGE, riddlePagePath, uniqueRiddles } from '@/lib/riddlePaging';
 import { FUNNY_RIDDLE_IDS } from '@/lib/riddleExtras';
+import { shareOrCopy } from '@/lib/share';
 
 const COPY = {
   en: {
@@ -26,6 +27,9 @@ const COPY = {
 function digits(n: number) {
   return String(n).replace(/\d/g, (d) => '०१२३४५६७८९'[Number(d)]);
 }
+
+/** Someone may paste a whole page into the search box; don't print all of it back. */
+const shorten = (text: string) => (text.trim().length > 40 ? `${text.trim().slice(0, 40)}…` : text.trim());
 
 type Locale = keyof typeof COPY;
 const STEP = 20;
@@ -52,12 +56,9 @@ export function RiddleActions({ question, path, locale }: { question: string; pa
     }
   };
   const share = async () => {
-    if (!navigator.share) return copy();
-    try {
-      await navigator.share({ text: question, url: url() });
-    } catch (error) {
-      if ((error as Error).name !== 'AbortError') await copy();
-    }
+    const result = await shareOrCopy({ title: 'Piromomo', text: question, url: url() }, `${question}\n${url()}`);
+    if (result === 'copied') setStatus(t.copied);
+    if (result === 'failed') setStatus(t.copyFailed);
   };
 
   return (
@@ -153,7 +154,7 @@ export default function RiddleTools({ locale }: { locale: Locale }) {
       </div>
       <p role="status" className="mt-3 text-sm text-gray-600 empty:hidden">
         {state === 'loading' ? t.loading : state === 'failed' ? t.failed
-          : results && (results.length ? t.count(results.length, Math.min(shown, results.length)) : t.none(query))}
+          : results && (results.length ? t.count(results.length, Math.min(shown, results.length)) : t.none(shorten(query)))}
       </p>
       {results && results.length > 0 && (
         <>

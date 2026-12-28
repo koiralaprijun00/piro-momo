@@ -37,7 +37,7 @@ const Navbar = () => {
     const [isMounted, setIsMounted] = useState(false);
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+         
         setIsMounted(true);
     }, []);
 
@@ -47,11 +47,17 @@ const Navbar = () => {
 
     const handleSignOut = async () => {
         try {
-            // Clear all game-related local storage to prevent data bleeding between accounts
-            // (The cloud copy is safe: syncing keeps the higher score, so nothing is lost.)
-            allGameStorageKeys().forEach(clearSaved);
-            
+            // This device's progress is cleared below, to keep it out of the next account. So
+            // save it to this account first; the profile page is the only other place that does.
+            // Loaded only now, because it brings in the database code that no other page needs.
+            const isSaved = !user || (await import('@/lib/userStats')
+                .then(({ syncLocalDataToFirestore }) => syncLocalDataToFirestore(user.uid))
+                .catch(() => false));
+            if (!isSaved && !window.confirm(t('signOutUnsaved'))) return;
+
             await signOut(auth);
+            // Only after signing out worked: a failed sign-out must not lose anything.
+            allGameStorageKeys().forEach(clearSaved);
             closeMenus();
             window.location.reload(); // Reload to ensure clean state
         } catch (error) {

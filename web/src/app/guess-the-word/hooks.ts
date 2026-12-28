@@ -5,6 +5,7 @@ import { initialWordList } from './data';
 import { useGameState } from './context'; // Corrected path
 import { useToast } from './hooks/use-toast'; // Corrected path to subdirectory
 import type { SessionData } from './types';
+import { STORAGE_KEYS, onSavedElsewhere, readSaved, savedNumber, writeSaved } from '@/lib/storage';
 
 interface WordStats {
   id: number;
@@ -27,14 +28,42 @@ export interface UseSpacedRepetitionProps {
   difficulty?: WordDifficulty;
 }
 
+/** The saved session, with damaged values replaced by empty ones. */
+function readSession(): SessionData | null {
+  const saved = readSaved<SessionData>(STORAGE_KEYS.vocabSession);
+  if (!saved) return null;
+  return {
+    shownWordIds: Array.isArray(saved.shownWordIds) ? saved.shownWordIds : [],
+    totalKnown: savedNumber(saved.totalKnown),
+    totalUnknown: savedNumber(saved.totalUnknown),
+    lastSessionDate: typeof saved.lastSessionDate === 'string' ? saved.lastSessionDate : new Date().toISOString(),
+  };
+}
+
+/** The saved review schedule. Words with damaged entries are treated as new. */
+function readStats(): SpacedRepetitionState {
+  const saved = readSaved<{ wordStats: Record<string, WordStats>; nextReviewDate: Record<string, string> }>(
+    STORAGE_KEYS.vocabStats
+  );
+  return {
+    wordStats: new Map(
+      Object.entries(saved?.wordStats ?? {})
+        .filter(([, stats]) => stats && typeof stats === 'object')
+        .map(([id, stats]) => [Number(id), { ...stats, lastSeen: new Date(stats.lastSeen) }])
+    ),
+    nextReviewDate: new Map(
+      Object.entries(saved?.nextReviewDate ?? {})
+        .map(([id, date]) => [Number(id), new Date(date)] as const)
+        .filter(([, date]) => !Number.isNaN(date.getTime()))
+    ),
+  };
+}
+
 export function useSessionPersistence() {
-  const [sessionData, setSessionData] = useState<SessionData | null>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('vocabGameSession');
-      return saved ? JSON.parse(saved) : null;
-    }
-    return null;
-  });
+  const [sessionData, setSessionData] = useState<SessionData | null>(readSession);
+
+  // Follow progress made in another tab.
+  useEffect(() => onSavedElsewhere(STORAGE_KEYS.vocabSession, () => setSessionData(readSession())), []);
 
   const updateSessionData = (newData: Partial<SessionData>) => {
     setSessionData(prev => {
@@ -48,9 +77,7 @@ export function useSessionPersistence() {
             ...newData,
           };
 
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('vocabGameSession', JSON.stringify(updated));
-      }
+      writeSaved(STORAGE_KEYS.vocabSession, updated);
 
       return updated;
     });
@@ -65,9 +92,7 @@ export function useSessionPersistence() {
       ...initialData,
     };
 
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('vocabGameSession', JSON.stringify(newSessionData));
-    }
+    writeSaved(STORAGE_KEYS.vocabSession, newSessionData);
 
     setSessionData(newSessionData);
   };
@@ -80,28 +105,10 @@ export function useSessionPersistence() {
 }
 
 export function useSpacedRepetition({ difficulty }: UseSpacedRepetitionProps = {}) {
-  const [state, setState] = useState<SpacedRepetitionState>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('vocabGameStats'); // Updated key
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return {
-          wordStats: new Map(Object.entries(parsed.wordStats).map(([id, stats]: [string, any]) => [
-            Number(id),
-            { ...stats, lastSeen: new Date(stats.lastSeen) }
-          ])),
-          nextReviewDate: new Map(Object.entries(parsed.nextReviewDate).map(([id, date]) => [
-            Number(id),
-            new Date(date as string)
-          ]))
-        };
-      }
-    }
-    return {
-      wordStats: new Map(),
-      nextReviewDate: new Map()
-    };
-  });
+  const [state, setState] = useState<SpacedRepetitionState>(readStats);
+
+  // Follow progress made in another tab.
+  useEffect(() => onSavedElsewhere(STORAGE_KEYS.vocabStats, () => setState(readStats())), []);
 
 
   const calculateNextReview = (stats: WordStats, difficultyScore: number): WordStats => {
@@ -155,18 +162,10 @@ export function useSpacedRepetition({ difficulty }: UseSpacedRepetitionProps = {
         nextReviewDate: new Map(prev.nextReviewDate).set(wordId, nextReview),
       };
 
-      if (typeof window !== 'undefined') {
-        const serialized = {
-          wordStats: Object.fromEntries(updatedState.wordStats),
-          nextReviewDate: Object.fromEntries(
-            Array.from(updatedState.nextReviewDate.entries()).map(([id, date]) => [
-              id,
-              date.toISOString(),
-            ])
-          ),
-        };
-        localStorage.setItem('vocabGameStats', JSON.stringify(serialized));
-      }
+      writeSaved(STORAGE_KEYS.vocabStats, {
+        wordStats: Object.fromEntries(updatedState.wordStats),
+        nextReviewDate: Object.fromEntries(updatedState.nextReviewDate),
+      });
 
       return updatedState;
     });
@@ -175,12 +174,7 @@ export function useSpacedRepetition({ difficulty }: UseSpacedRepetitionProps = {
   const resetWordStats = () => {
     const cleared = { wordStats: new Map<number, WordStats>(), nextReviewDate: new Map<number, Date>() };
     setState(cleared);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(
-        'vocabGameStats',
-        JSON.stringify({ wordStats: {}, nextReviewDate: {} })
-      );
-    }
+    writeSaved(STORAGE_KEYS.vocabStats, { wordStats: {}, nextReviewDate: {} });
   };
 
   const shuffleArray = <T,>(array: T[]): T[] => {
@@ -252,6 +246,7 @@ export const useWordSelection = () => {
   const { toast } = useToast();
 
   const selectNextWord = useCallback(async () => { // Removed overrideTimerDuration as it was unused
+    if (!state.sessionStarted) return; // The session was ended in the meantime.
     actions.selectNextWord(); // Sets loading state
 
     const nextWord = srSystem.getNextWord();
@@ -266,7 +261,7 @@ export const useWordSelection = () => {
     }
 
     actions.setCurrentWord(nextWord);
-  }, [srSystem, actions, toast, state.knownWords]);
+  }, [srSystem, actions, toast, state.knownWords, state.sessionStarted]);
 
   return selectNextWord;
 };
@@ -296,6 +291,13 @@ export const useFinalAssessment = () => {
   const busyRef = useRef(false);
   const [isProcessing, setIsProcessing] = useState(false);
 
+  // The next word is picked shortly after an answer. By then the answer has been recorded, so
+  // use the newest version; an older one would think the word is still unanswered and ask it again.
+  const latestSelectNextWord = useRef(selectNextWord);
+  useEffect(() => {
+    latestSelectNextWord.current = selectNextWord;
+  });
+
   const finalAssessment = useCallback(
     (knewIt: boolean) => {
       if (!state.currentWord || busyRef.current || state.assessmentDone || !state.meaningsVisible) return;
@@ -321,7 +323,7 @@ export const useFinalAssessment = () => {
 
       setTimeout(() => {
         startTransition(() => {
-          selectNextWord();
+          latestSelectNextWord.current();
         });
         busyRef.current = false;
         setIsProcessing(false);
@@ -334,8 +336,7 @@ export const useFinalAssessment = () => {
       srSystem,
       updateSessionData,
       sessionData,
-      actions,
-      selectNextWord
+      actions
     ]
   );
 

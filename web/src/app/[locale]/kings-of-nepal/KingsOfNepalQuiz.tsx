@@ -1,13 +1,14 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 'use client';
 
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo } from 'react';
 // Locale-aware Link: '/spend' becomes '/en/spend' or '/np/spend' (no redirect).
 import { Link } from '@/i18n/navigation';
 import { useTranslations, useLocale } from 'next-intl';
 import AdSenseGoogle from '@/components/AdSenseGoogle';
 import { FiShare2 } from 'react-icons/fi';
-import { STORAGE_KEYS, readSaved, writeSaved, type SavedKingsOfNepal } from '@/lib/storage';
+import { STORAGE_KEYS, savedStrings, type SavedKingsOfNepal } from '@/lib/storage';
+import { useSavedGame } from '@/hooks/useSavedGame';
+import { shareOrCopy } from '@/lib/share';
 import kingsDataEn from '../../../../messages/kings-of-nepal-en.json';
 import kingsDataNp from '../../../../messages/kings-of-nepal-np.json';
 
@@ -103,26 +104,15 @@ export default function KingsOfNepalQuiz() {
     });
   };
 
-  // Restore saved progress once, then save on every change (same key and shape as before).
-  const restored = useRef(false);
-  useEffect(() => {
-    const saved = readSaved<SavedKingsOfNepal>(STORAGE_KEYS.kingsOfNepal);
-    if (saved) {
-      setCorrectAnswers(Array.isArray(saved.correctAnswers) ? saved.correctAnswers : []);
-      setStatus(saved.gaveUp ? 'gaveUp' : saved.gameOver ? 'won' : 'playing');
-    }
-    restored.current = true;
-  }, []);
-
-  useEffect(() => {
-    if (!restored.current) return;
-    writeSaved<SavedKingsOfNepal>(STORAGE_KEYS.kingsOfNepal, {
-      correctAnswers,
-      gameOver,
-      gaveUp,
-      lastPlayed: new Date().toISOString(),
-    });
-  }, [correctAnswers, gameOver, gaveUp]);
+  useSavedGame<SavedKingsOfNepal>({
+    key: STORAGE_KEYS.kingsOfNepal,
+    value: { correctAnswers, gameOver, gaveUp },
+    hasProgress: correctAnswers.length > 0 || gameOver,
+    restore: (saved) => {
+      setCorrectAnswers(savedStrings(saved?.correctAnswers));
+      setStatus(saved?.gaveUp ? 'gaveUp' : saved?.gameOver ? 'won' : 'playing');
+    },
+  });
 
   const percentComplete = (correctAnswers.length / sortedKings.length) * 100;
 
@@ -163,20 +153,9 @@ export default function KingsOfNepalQuiz() {
       count: correctAnswers.length,
       total: sortedKings.length
     });
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: t('shareScoreTitle'),
-          text: scoreText,
-          url: t('shareScoreUrl')
-        });
-      } else {
-        await navigator.clipboard.writeText(scoreText);
-        alert(t('scoreCopiedAlert'));
-      }
-    } catch (error) {
-      console.error('Error sharing score:', error);
-    }
+    const result = await shareOrCopy({ title: t('shareScoreTitle'), text: scoreText, url: t('shareScoreUrl') });
+    if (result === 'copied') alert(t('scoreCopiedAlert'));
+    if (result === 'failed') alert(t('shareFailed'));
   };
 
   const safeT = (key: string, defaultValue: string = '', params: Record<string, any> = {}) => {

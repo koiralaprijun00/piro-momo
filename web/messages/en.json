@@ -1,5 +1,8 @@
 {
   "Translations": {
+    "clipboardMessage": "Copied! Paste it to share.",
+    "shareFailed": "Could not share or copy. Please try again.",
+    "signOutUnsaved": "Your latest progress could not be saved to your account. Sign out anyway and lose it?",
     "homePageTagline": "Reconnect with Nepal, One Game at a Time.",
     "guessTemple": {
       "title": "Guess the Temple",
@@ -111,6 +114,8 @@
       "takeQuiz": "Take the Quiz"
     },
     "RiddlesGame": {
+      "fullName": "Your Full Name",
+      "fullNamePlaceholder": "Enter your name here",
       "title": "Gau Khane Katha",
       "subtitle": "Put Your Brainpower to the Test with These Riddles!",
       "badgeTitle": "Riddles",
@@ -455,6 +460,8 @@
         "title": "Guess the Temple"
       },
       "guessFestival": {
+        "shareMessage": "I scored {score} points in Guess the Festival! Can you beat my score?",
+        "clipboardMessage": "Score copied to clipboard! Paste it to share.",
         "title": "Guess the Festival",
         "description": "Test your knowledge of Nepali festivals!",
         "instructions": "Read the clues and guess which Nepali festival is being described.",

@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { useTranslations } from 'next-intl';
+import { useCallback, useState, useRef, useEffect } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { ImSpinner8 } from 'react-icons/im';
 import { IoCloseOutline } from 'react-icons/io5';
 import { BsCheckLg } from 'react-icons/bs';
 import { useRequest, ensureOk } from '@/lib/requestStatus';
+import { lengthProblem } from '@/lib/limits';
 
 
 interface FeedbackModalProps {
@@ -24,12 +25,25 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
 
 
   const t = useTranslations("Translations"); 
+  const locale = useLocale();
+
+  // Every way of closing comes through here. After a sent message the form starts empty
+  // again; an unsent draft is kept.
+  const { reset } = submission;
+  const close = useCallback(() => {
+    if (submitted) {
+      setFeedback('');
+      setEmail('');
+      reset();
+    }
+    onClose();
+  }, [submitted, reset, onClose]);
 
   // Handle click outside the modal
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (modalRef.current && !modalRef.current.contains(event.target as Node)) {
-        onClose();
+        close();
       }
     }
 
@@ -39,13 +53,13 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, close]);
 
   // Handle escape key
   useEffect(() => {
     const handleEscKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape' && isOpen) {
-        onClose();
+        close();
       }
     };
 
@@ -53,20 +67,24 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
     return () => {
       window.removeEventListener('keydown', handleEscKey);
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, close]);
 
-  // Close the modal a few seconds after a successful submit (cancelled if the modal unmounts).
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-  }, []);
+  // The thank-you closes by itself. Closing it earlier cancels this, so it can't close a
+  // new message.
+  useEffect(() => {
+    if (!isOpen || !submitted) return;
+    const timer = setTimeout(close, 3000);
+    return () => clearTimeout(timer);
+  }, [isOpen, submitted, close]);
 
   // Handle submit: idle → submitting → success | error
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!feedback.trim() || isSubmitting) return;
 
-    const ok = await submission.run(async () => {
+    await submission.run(async () => {
+      const problem = lengthProblem(locale === 'np' ? 'प्रतिक्रिया' : 'Your feedback', feedback, 'feedback', locale);
+      if (problem) throw new Error(problem);
       const response = await fetch('/api/feedback', {
         method: 'POST',
         headers: {
@@ -77,18 +95,8 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
           email: email.trim() || null,
         }),
       });
-      await ensureOk(response, 'Failed to submit feedback. Please try again later.');
+      await ensureOk(response, 'Failed to submit feedback. Please try again later.', locale);
     });
-
-    if (ok) {
-      if (closeTimer.current) clearTimeout(closeTimer.current);
-      closeTimer.current = setTimeout(() => {
-        setFeedback('');
-        setEmail('');
-        submission.reset();
-        onClose();
-      }, 3000);
-    }
   };
 
   if (!isOpen) return null;
@@ -115,7 +123,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
               <div className="flex justify-between items-center">
                 <h2 className="text-xl font-bold">{t('shareFeedbackTitle')}</h2>
                 <button
-                  onClick={onClose}
+                  onClick={close}
                   className="text-white hover:text-gray-200 transition-colors"
                 >
                   <IoCloseOutline className="w-5 h-5" />
@@ -165,7 +173,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
               <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={onClose}
+                  onClick={close}
                   className="mr-2 px-4 py-2 text-gray-700 hover:text-gray-900 "
                 >
                   Cancel

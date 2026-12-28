@@ -21,13 +21,13 @@ export default function VerifyEmailPage({ params }: { params: Promise<{ locale: 
   useEffect(() => {
     // If not loading and no user, redirect to signin
     if (!loading && !user) {
-      router.push(`/${locale}/auth/signin`);
+      router.replace(`/${locale}/auth/signin`);
       return;
     }
 
     // If user is already verified, redirect to profile
     if (!loading && user?.emailVerified) {
-      router.push(`/${locale}/profile`);
+      router.replace(`/${locale}/profile`);
     }
   }, [user, loading, router, locale]);
 
@@ -64,7 +64,7 @@ export default function VerifyEmailPage({ params }: { params: Promise<{ locale: 
 
   const handleSignOut = async () => {
     await signOut(auth);
-    router.push(`/${locale}/auth/signin`);
+    router.replace(`/${locale}/auth/signin`);
   };
 
   if (loading || !user) {

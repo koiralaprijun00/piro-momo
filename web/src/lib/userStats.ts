@@ -7,8 +7,9 @@ import { STORAGE_KEYS } from './storage';
 
 const COLLECTION_NAME = 'user_stats';
 
-export const syncLocalDataToFirestore = async (userId: string) => {
-  if (typeof window === 'undefined') return;
+/** Returns false when this device's progress could not be saved to the account. */
+export const syncLocalDataToFirestore = async (userId: string): Promise<boolean> => {
+  if (typeof window === 'undefined') return false;
 
   const localStats: Partial<UserStats> = {
     userId,
@@ -262,8 +263,10 @@ export const syncLocalDataToFirestore = async (userId: string) => {
           await setDoc(userRef, mergedStats, { merge: true });
       } catch (err) {
           console.error("Failed to sync stats", err);
+          return false;
       }
   }
+  return true;
 };
 
 export const getUserStats = async (userId: string): Promise<UserStats | null> => {

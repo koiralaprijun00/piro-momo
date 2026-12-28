@@ -152,6 +152,8 @@ export default function Home() {
   };
 
   const totalSpent = spent;
+  // Sold items stay in `purchases` with quantity 0, so count quantities, not entries.
+  const nothingBought = Object.values(purchases).every((quantity) => quantity === 0);
 
   return (
     // The whole page scrolls (no inner scroll box): the budget box sticks under the
@@ -211,7 +213,7 @@ export default function Home() {
               </p>
             </div>
             <div ref={purchasesRef}>
-              {Object.keys(purchases).length === 0 ? (
+              {nothingBought ? (
                 <p className="text-gray-500">{t("noPurchases")}</p>
               ) : (
                 products
@@ -264,7 +266,7 @@ export default function Home() {
                 </p>
               </div>
               <div className="overflow-y-auto max-h-[60vh]">
-                {Object.keys(purchases).length === 0 ? (
+                {nothingBought ? (
                   <p className="text-gray-500">{t("noPurchases")}</p>
                 ) : (
                   products

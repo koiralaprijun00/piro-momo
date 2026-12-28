@@ -3,10 +3,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import getMongoClient from '@/lib/mongodb';
 import { z } from 'zod';
 import { DAY_MS, getClientIp, invalidInput, isUnderRateLimit, readJson, tooManyRequests } from '@/lib/api';
+import { LIMITS } from '@/lib/limits';
 
 const WYRSchema = z.object({
-  question: z.string().trim().min(5, 'Question must be at least 5 characters long').max(500, 'Question cannot exceed 500 characters'),
-  fullName: z.string().trim().min(2, 'Name must be at least 2 characters long').max(50, 'Name cannot exceed 50 characters'),
+  question: z.string().trim().min(LIMITS.question.min, 'Question is too short').max(LIMITS.question.max, 'Question is too long'),
+  fullName: z.string().trim().min(LIMITS.fullName.min, 'Name is too short').max(LIMITS.fullName.max, 'Name is too long'),
 });
 
 /** At most 5 question suggestions per visitor per day (same as riddles). */

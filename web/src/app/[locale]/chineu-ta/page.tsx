@@ -11,6 +11,7 @@ import GameButton from '@/components/ui/GameButton';
 
 // Refactored imports
 import { useLogoQuiz, MAX_ATTEMPTS } from '@/hooks/useLogoQuiz';
+import { shareOrCopy } from '@/lib/share';
 import LogoCard from '@/components/logo-quiz/LogoCard';
 import GameHeader from '@/components/logo-quiz/GameHeader';
 import ResultsScreen from '@/components/logo-quiz/ResultsScreen';
@@ -76,7 +77,8 @@ const LogoQuizGame = () => {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, logoId: string) => {
-    if (e.key === 'Enter' || e.key === 'ArrowRight') {
+    // Only Enter checks the answer. The right arrow just moves the cursor in the text.
+    if (e.key === 'Enter') {
       e.preventDefault();
       checkAnswer(logoId);
       
@@ -94,13 +96,11 @@ const LogoQuizGame = () => {
     resetGame(shuffled);
   };
 
-  const handleShare = () => {
+  const handleShare = async () => {
     const shareText = `I identified ${state.score} out of ${state.logos.length} logos in the Nepal Logo Quiz in ${formatTimeForDisplay(300 - state.timeLeft)}! Can you beat my score?`;
-    if (navigator.share) {
-      navigator.share({ title: 'My Logo Quiz Score', text: shareText, url: window.location.href });
-    } else {
-      navigator.clipboard.writeText(shareText).then(() => alert('Score copied to clipboard!'));
-    }
+    const result = await shareOrCopy({ title: 'My Logo Quiz Score', text: shareText, url: window.location.href });
+    if (result === 'copied') alert('Score copied to clipboard!');
+    if (result === 'failed') alert(t('shareFailed'));
   };
 
   if (state.showResults) {

@@ -5,6 +5,17 @@ import { useTranslations } from 'next-intl';
 import AdSenseGoogle from '@/components/AdSenseGoogle';
 import GameButton from '@/components/ui/GameButton';
 import { IoCheckmark } from 'react-icons/io5';
+import { STORAGE_KEYS, onSavedElsewhere, readSaved, writeSaved, type SavedLifeChecklist } from '@/lib/storage';
+import { shareOrCopy } from '@/lib/share';
+
+/** The ticked items. Older saves are a plain list of ids; damaged saves count as empty. */
+function readChecklist(): SavedLifeChecklist {
+  const saved: unknown = readSaved(STORAGE_KEYS.lifeChecklist);
+  if (Array.isArray(saved)) {
+    return Object.fromEntries(saved.filter((id) => typeof id === 'string').map((id) => [id, true]));
+  }
+  return (saved as SavedLifeChecklist | null) ?? {};
+}
 
 interface ChecklistItem {
   id: string;
@@ -38,11 +49,6 @@ export default function NepalChecklistPage() {
   const [adsLoaded, setAdsLoaded] = useState(false);
 
   useEffect(() => {
-    const savedProgress = localStorage.getItem('nepalChecklistProgress');
-    if (savedProgress) {
-      setTimeout(() => setUserProgress(JSON.parse(savedProgress)), 0);
-    }
-    
     // Delay ad loading slightly to ensure containers are ready
     const timer = setTimeout(() => {
       setAdsLoaded(true);
@@ -51,36 +57,33 @@ export default function NepalChecklistPage() {
     return () => clearTimeout(timer);
   }, []);
 
+  // Show saved progress, and follow changes made in another tab.
   useEffect(() => {
-    localStorage.setItem('nepalChecklistProgress', JSON.stringify(userProgress));
-  }, [userProgress]);
+    const load = () => setUserProgress(readChecklist());
+     
+    load();
+    return onSavedElsewhere(STORAGE_KEYS.lifeChecklist, load);
+  }, []);
+
+  const saveProgress = (next: SavedLifeChecklist) => {
+    setUserProgress(next);
+    writeSaved(STORAGE_KEYS.lifeChecklist, next);
+  };
 
   const handleToggleItem = (itemId: string) => {
-    setUserProgress((prev) => ({
-      ...prev,
-      [itemId]: !prev[itemId],
-    }));
+    saveProgress({ ...userProgress, [itemId]: !userProgress[itemId] });
   };
 
   const handleShareProgress = async () => {
     const shareMessage = `I've completed ${stats.completedItems} out of ${stats.totalItems} items on my Nepal Life Checklist! (${stats.percentComplete}%) #NepalLifeChecklist`;
     
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: 'My Nepal Life Checklist Progress',
-          text: shareMessage,
-          url: 'https://piromomo.com/life-checklist'
-        });
-      } else {
-        await navigator.clipboard.writeText(shareMessage);
-        alert('Progress copied to clipboard! Paste it to share.');
-      }
-    } catch (error) {
-      console.error('Sharing failed:', error);
-      await navigator.clipboard.writeText(shareMessage);
-      alert('Progress copied to clipboard! Paste it to share.');
-    }
+    const result = await shareOrCopy({
+      title: 'My Nepal Life Checklist Progress',
+      text: shareMessage,
+      url: 'https://piromomo.com/life-checklist',
+    });
+    if (result === 'copied') alert('Progress copied to clipboard! Paste it to share.');
+    if (result === 'failed') alert(mainT('shareFailed'));
   };
 
   // eslint-disable-next-line react-hooks/preserve-manual-memoization
@@ -95,7 +98,7 @@ export default function NepalChecklistPage() {
   }, [userProgress, items]);
 
   const restartProgress = () => {
-    setUserProgress({});
+    saveProgress({});
   };
 
   return (

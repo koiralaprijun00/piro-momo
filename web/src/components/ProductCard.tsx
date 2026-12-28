@@ -13,7 +13,8 @@ interface ProductCardProps {
 
 const ProductCard: React.FC<ProductCardProps> = ({ product, quantity, onBuy, onSell, onSetQuantity }) => {
   const handleQuantityChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const value = e.target.value === "" ? 0 : Math.max(0, Number(e.target.value))
+    // Whole things only: half a momo could be bought, and selling it went below zero.
+    const value = Math.max(0, Math.floor(Number(e.target.value)))
     if (!isNaN(value)) {
       onSetQuantity(product, value)
     }

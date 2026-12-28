@@ -2,18 +2,19 @@ import { NextRequest, NextResponse } from 'next/server';
 import getMongoClient from '@/lib/mongodb';
 import { z } from 'zod';
 import { Db } from 'mongodb';
-import { getClientIp } from '@/lib/api';
+import { getClientIp, invalidInput, readJson } from '@/lib/api';
+import { LIMITS } from '@/lib/limits';
 
 // Input validation schema
 const RiddleSubmissionSchema = z.object({
   riddle: z.string()
     .trim()
-    .min(10, { message: 'Riddle must be at least 10 characters long' })
-    .max(500, { message: 'Riddle cannot exceed 500 characters' }),
+    .min(LIMITS.riddle.min, { message: `Riddle must be at least ${LIMITS.riddle.min} characters long` })
+    .max(LIMITS.riddle.max, { message: `Riddle cannot exceed ${LIMITS.riddle.max} characters` }),
   fullName: z.string()
     .trim()
-    .min(2, { message: 'Name must be at least 2 characters long' })
-    .max(50, { message: 'Name cannot exceed 50 characters' }),
+    .min(LIMITS.fullName.min, { message: `Name must be at least ${LIMITS.fullName.min} characters long` })
+    .max(LIMITS.fullName.max, { message: `Name cannot exceed ${LIMITS.fullName.max} characters` }),
   locale: z.enum(['en', 'np'], { message: 'Invalid locale' })
 });
 
@@ -33,11 +34,10 @@ export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
 
   try {
-    // Parse and validate request body
-    const body = await request.json();
-    
-    // Validate input using Zod
-    const validatedData = RiddleSubmissionSchema.parse(body);
+    // Bad JSON and invalid fields are the sender's mistake (400), not a server error.
+    const parsed = RiddleSubmissionSchema.safeParse(await readJson(request));
+    if (!parsed.success) return invalidInput(parsed.error);
+    const validatedData = parsed.data;
 
     // Connect to MongoDB
     const client = await getMongoClient();
@@ -74,17 +74,6 @@ export async function POST(request: NextRequest) {
     }, { status: 201 });
 
   } catch (error) {
-    // Handle Zod validation errors
-    if (error instanceof z.ZodError) {
-      return NextResponse.json(
-        { 
-          error: 'Invalid input', 
-          details: error.issues.map((issue) => issue.message) 
-        }, 
-        { status: 400 }
-      );
-    }
-
     // Log unexpected errors
     console.error('Riddle submission error:', error);
 

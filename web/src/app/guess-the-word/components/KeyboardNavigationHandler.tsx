@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from 'react';
+import { isKeyForSomethingElse } from '@/lib/keyboard';
 import { useGameState } from '../context'; // Corrected path
 import { useFinalAssessment, useWordSelection } from '../hooks'; // Corrected path
 
@@ -11,6 +12,7 @@ export const KeyboardNavigationHandler: React.FC = () => {
 
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
+      if (state.showEndSessionConfirm || isKeyForSomethingElse(e)) return;
       if (state.meaningsVisible && !state.assessmentDone) {
         if (e.key === 'y' || e.key === 'Y') {
           finalAssessment(true);
@@ -31,6 +33,7 @@ export const KeyboardNavigationHandler: React.FC = () => {
     state.assessmentDone, 
     state.isTimerRunning,
     state.sessionStarted, // Added sessionStarted to deps
+    state.showEndSessionConfirm,
     finalAssessment, 
     selectNextWord
   ]);

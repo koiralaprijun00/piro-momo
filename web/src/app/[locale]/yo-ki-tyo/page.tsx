@@ -9,6 +9,8 @@ import { FiShare2, FiRefreshCw, FiSend } from 'react-icons/fi';
 import { ImSpinner8 } from 'react-icons/im';
 import { useLocale } from 'next-intl';
 import { useRequest, ensureOk } from '@/lib/requestStatus';
+import { lengthProblem } from '@/lib/limits';
+import { shareOrCopy } from '@/lib/share';
 
 interface WouldYouRatherQuestion {
   id: string;
@@ -162,22 +164,13 @@ const [fullName, setFullName] = useState('');
       percentage: percentageChosen
     });
     
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: t('wouldYouRather.title'),
-          text: shareText,
-          url: `https://piromomo.com/${locale}/yo-ki-tyo`
-        });
-      } else {
-        await navigator.clipboard.writeText(shareText);
-        alert(t('clipboardMessage'));
-      }
-    } catch (error) {
-      console.error('Error sharing:', error);
-      await navigator.clipboard.writeText(shareText);
-      alert(t('clipboardMessage'));
-    }
+    const result = await shareOrCopy({
+      title: t('wouldYouRather.title'),
+      text: shareText,
+      url: `https://piromomo.com/${locale}/yo-ki-tyo`,
+    });
+    if (result === 'copied') alert(t('clipboardMessage'));
+    if (result === 'failed') alert(t('shareFailed'));
   };
 
   const getVoteCounts = () => {
@@ -213,8 +206,12 @@ const [fullName, setFullName] = useState('');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!question.trim() || !fullName.trim()) return;
+    if (isSubmitting || !question.trim() || !fullName.trim()) return;
     const ok = await submission.run(async () => {
+      const problem =
+        lengthProblem(locale === 'np' ? 'नाम' : 'Your name', fullName, 'fullName', locale) ??
+        lengthProblem(locale === 'np' ? 'प्रश्न' : 'Your question', question, 'question', locale);
+      if (problem) throw new Error(problem);
       const response = await fetch('/api/would-you-rather/submit', {
         method: 'POST',
         headers: {
@@ -227,7 +224,8 @@ const [fullName, setFullName] = useState('');
       });
       await ensureOk(
         response,
-        locale === 'np' ? 'प्रश्न पठाउन सकिएन। फेरि प्रयास गर्नुहोस्।' : 'Error submitting question. Please try again.'
+        locale === 'np' ? 'प्रश्न पठाउन सकिएन। फेरि प्रयास गर्नुहोस्।' : 'Error submitting question. Please try again.',
+        locale
       );
     });
     if (ok) {

@@ -1,12 +1,14 @@
 import { useReducer, useEffect, useCallback, useRef } from 'react';
 import { Logo } from '@/app/data/logo-quiz/getLogos';
-import { STORAGE_KEYS, readSaved, writeSaved, clearSaved } from '@/lib/storage';
+import { STORAGE_KEYS, readSaved, writeSaved, clearSaved, onSavedElsewhere } from '@/lib/storage';
 
 export interface GameState {
   logos: Logo[];
   answers: Record<string, string>;
   correctAnswers: Record<string, boolean>;
   attemptCounts: Record<string, number>;
+  /** The last wrong answer for each logo, so pressing Enter again on it costs nothing. */
+  wrongAnswers?: Record<string, string>;
   score: number;
   timeLeft: number;
   currentPage: number;
@@ -19,7 +21,8 @@ export type GameAction =
   | { type: 'INITIALIZE'; logos: Logo[]; savedState?: Partial<GameState> }
   | { type: 'SET_LOGOS_PER_PAGE'; count: number }
   | { type: 'UPDATE_ANSWER'; logoId: string; value: string }
-  | { type: 'CHECK_ANSWER'; logoId: string; isCorrect: boolean; feedback: string }
+  | { type: 'CHECK_ANSWER'; logoId: string; answer: string; isCorrect: boolean }
+  | { type: 'SYNC'; saved: Partial<GameState> }
   | { type: 'TICK' }
   | { type: 'TOGGLE_TIMER' }
   | { type: 'SET_PAGE'; page: number }
@@ -67,6 +70,7 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         answers: { ...initialAnswers, ...(savedState?.answers || {}) },
         correctAnswers: { ...initialCorrectAnswers, ...(savedState?.correctAnswers || {}) },
         attemptCounts: { ...initialAttemptCounts, ...(savedState?.attemptCounts || {}) },
+        wrongAnswers: savedState?.wrongAnswers ?? {},
         score: savedState?.score || 0,
         timeLeft: savedState?.timeLeft ?? INITIAL_TIME,
         currentPage: savedState?.currentPage || 0,
@@ -90,13 +94,14 @@ function gameReducer(state: GameState, action: GameAction): GameState {
       };
 
     case 'CHECK_ANSWER': {
-      const { logoId, isCorrect } = action;
+      const { logoId, answer, isCorrect } = action;
       const currentAttempts = state.attemptCounts[logoId] || 0;
       
       // Safety: don't check if already correct or max attempts reached
       if (state.showResults || state.correctAnswers[logoId] || currentAttempts >= MAX_ATTEMPTS) {
         return state;
       }
+      if (!isCorrect && state.wrongAnswers?.[logoId] === answer) return state;
 
       const newAttemptCount = isCorrect ? currentAttempts : currentAttempts + 1;
 
@@ -104,8 +109,19 @@ function gameReducer(state: GameState, action: GameAction): GameState {
         ...state,
         correctAnswers: { ...state.correctAnswers, [logoId]: isCorrect },
         attemptCounts: { ...state.attemptCounts, [logoId]: newAttemptCount },
+        wrongAnswers: isCorrect ? state.wrongAnswers : { ...state.wrongAnswers, [logoId]: answer },
         score: isCorrect && !state.correctAnswers[logoId] ? state.score + 1 : state.score,
       };
+    }
+
+    case 'SYNC': {
+      // Another tab saved. Its clock ticks every second, so ignore saves that only differ in
+      // time or half-typed text; take over the whole game when an answer or the result changed.
+      const { saved } = action;
+      const progress = (game: Partial<GameState>) =>
+        JSON.stringify([game.score, game.attemptCounts, game.correctAnswers, game.showResults]);
+      if (!saved.logos?.length || !saved.answers || !saved.correctAnswers || !saved.attemptCounts) return state;
+      return progress(saved) === progress(state) ? state : { ...state, ...saved, currentPage: state.currentPage };
     }
 
     case 'TICK': {
@@ -159,6 +175,10 @@ export const useLogoQuiz = (initialLogos: Logo[], locale: string) => {
   useEffect(() => {
     const saved = readSaved<GameState>(STORAGE_KEYS.logoQuiz(locale));
     dispatch({ type: 'INITIALIZE', logos: initialLogos, savedState: saved ?? undefined });
+    return onSavedElsewhere(STORAGE_KEYS.logoQuiz(locale), () => {
+      const latest = readSaved<GameState>(STORAGE_KEYS.logoQuiz(locale));
+      if (latest) dispatch({ type: 'SYNC', saved: latest });
+    });
   }, [initialLogos, locale]);
 
   // Save to localStorage
@@ -198,7 +218,7 @@ export const useLogoQuiz = (initialLogos: Logo[], locale: string) => {
     const isCorrect = logo.acceptableAnswers.some(a => a.toLowerCase() === userAnswer) ||
                       logo.name.toLowerCase() === userAnswer;
 
-    dispatch({ type: 'CHECK_ANSWER', logoId, isCorrect, feedback: isCorrect ? 'Correct!' : 'Incorrect' });
+    dispatch({ type: 'CHECK_ANSWER', logoId, answer: userAnswer, isCorrect });
   }, [state.answers, state.correctAnswers, state.attemptCounts, state.logos, state.showResults]);
 
   const toggleTimer = useCallback(() => dispatch({ type: 'TOGGLE_TIMER' }), []);
