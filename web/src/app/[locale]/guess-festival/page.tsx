@@ -1,12 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useReducer } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import { useTranslations, useLocale } from "next-intl";
 import { getFestivalsByLocale } from "@/app/data/guess-festival/getFestivals"; // Import utility
 import { Festival } from "@/app/data/guess-festival/festival"; // Import Festival type
 import AdSenseGoogle from "@/components/AdSenseGoogle";
 import GameButton from "@/components/ui/GameButton";
-import { Sparkles, Flame } from "lucide-react";
+import { Check, Flame, Sparkles, X } from "lucide-react";
 import {
   festivalReducer,
   initialFestivalState,
@@ -23,87 +23,128 @@ interface QuizSectionProps {
   currentFestival: Festival;
   isAnswered: boolean;
   options: string[];
+  guess: string | null;
   handleGuess: (option: string) => void;
+  questionRef: React.Ref<HTMLHeadingElement>;
+  optionsRef: React.Ref<HTMLHeadingElement>;
 }
 
 const QuizSection: React.FC<QuizSectionProps> = ({
   currentFestival,
   isAnswered,
   options,
+  guess,
   handleGuess,
+  questionRef,
+  optionsRef,
 }) => {
   const t = useTranslations("Translations");
 
   return (
     <div>
-      <h2 className="text-xl md:text-2xl font-lora mb-4">{currentFestival.question}</h2>
+      <h2
+        ref={questionRef}
+        tabIndex={-1}
+        className="text-xl md:text-2xl font-lora mb-4 outline-none"
+        style={{ scrollMarginTop: "calc(var(--nav-height, 0px) + 1rem)" }}
+      >
+        {currentFestival.question}
+      </h2>
 
-      {!isAnswered && (
-        <div className="mb-6">
-          <h3 className="text-md mb-3">{t("yourOptions")}:</h3>
-          <div className="space-y-2">
-            {options.map((option, index) => (
-              <GameButton
-                key={index}
-                onClick={() => handleGuess(option)}
-                type="neutral"
-                fullWidth
-                className="text-left justify-start transition-transform duration-200 hover:scale-105"
+      <h3
+        ref={optionsRef}
+        className="text-md mb-3"
+        style={{ scrollMarginTop: "calc(var(--nav-height, 0px) + 1rem)" }}
+      >
+        {t("yourOptions")}:
+      </h3>
+      {isAnswered ? (
+        // The choices stay in place after a guess, so the player can compare them.
+        <ul className="space-y-2">
+          {options.map((option) => {
+            const isRight = option === currentFestival.name;
+            const isWrongPick = option === guess && !isRight;
+            return (
+              <li
+                key={option}
+                className={`flex items-center justify-between gap-3 rounded-lg border py-2 px-4 ${
+                  isRight
+                    ? "bg-green-100 border-green-600 text-green-900 font-semibold"
+                    : isWrongPick
+                      ? "bg-red-100 border-red-600 text-red-900 font-semibold"
+                      : "bg-gray-50 border-gray-200 text-gray-600"
+                }`}
               >
-                {option}
-              </GameButton>
-            ))}
-          </div>
+                <span>{option}</span>
+                {(isRight || isWrongPick) && (
+                  <span className="flex flex-shrink-0 items-center gap-1 text-sm">
+                    {isRight ? t("correctAnswer") : t("yourAnswer")}
+                    {isRight ? (
+                      <Check className="w-4 h-4" aria-hidden="true" />
+                    ) : (
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    )}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div className="space-y-2">
+          {options.map((option) => (
+            <GameButton
+              key={option}
+              onClick={() => handleGuess(option)}
+              type="neutral"
+              fullWidth
+              className="text-left justify-start"
+            >
+              {option}
+            </GameButton>
+          ))}
         </div>
       )}
     </div>
   );
 };
 
-// AnswerReveal Component
+// AnswerReveal Component: the result, then the fact, then the way on.
 interface AnswerRevealProps {
-  isAnswered: boolean;
   isCorrect: boolean;
   feedback: string;
   currentFestival: Festival;
   handleNextFestival: () => void;
-  restartGame: () => void;
-  handleShareScore: () => void;
-  score: number;
+  sectionRef: React.Ref<HTMLDivElement>;
+  resultRef: React.Ref<HTMLHeadingElement>;
 }
 
 const AnswerReveal: React.FC<AnswerRevealProps> = ({
-  isAnswered,
   isCorrect,
   feedback,
   currentFestival,
   handleNextFestival,
+  sectionRef,
+  resultRef,
 }) => {
   const t = useTranslations("Translations");
 
-  if (!isAnswered) return null;
-
   return (
-    <div className="mt-6 pt-6 border-t border-gray-200">
-      <div className={`p-4 rounded-lg mb-4 ${isCorrect ? "bg-green-100" : "bg-red-100"}`}>
-        <h3 className="text-xl font-bold mb-2">
-          {isCorrect ? t("correct") : t("incorrect")}
-        </h3>
-      </div>
-
-      <div className="flex gap-3 mb-4">
-        <GameButton onClick={handleNextFestival} type="primary">
-          {t("nextFestival")}
-        </GameButton>
-      </div>
-
-      <div className="mb-4">
-        <h3 className="text-xl font-semibold mb-2">
-          <span className="text-md font-normal text-gray-600 mr-1">{t("correctAnswer")}:</span>
-          {currentFestival.name}
-        </h3>
-        <p className="text-md leading-8">{currentFestival.fact}</p>
-      </div>
+    // The bottom scroll margin keeps Next clear of the fixed footer on phones.
+    <div ref={sectionRef} className="mt-4 scroll-mb-16 md:scroll-mb-4">
+      <h3
+        ref={resultRef}
+        tabIndex={-1}
+        className={`px-4 py-3 rounded-lg mb-3 text-lg font-bold outline-none ${
+          isCorrect ? "bg-green-100 text-green-900" : "bg-red-100 text-red-900"
+        }`}
+      >
+        {feedback}
+      </h3>
+      <p className="text-md leading-7 mb-4">{currentFestival.fact}</p>
+      <GameButton onClick={handleNextFestival} type="primary">
+        {t("nextFestival")}
+      </GameButton>
     </div>
   );
 };
@@ -185,7 +226,7 @@ export default function Home() {
     ...initialFestivalState,
     round: list.length > 0 ? { festivalId: list[0].id, options: list.slice(0, 4).map((f) => f.name) } : null,
   }));
-  const { phase, mode: gameMode, round, outcome, pointsAwarded, timeLeft, score, streak, bestStreak, history } = game;
+  const { phase, mode: gameMode, round, outcome, guess, pointsAwarded, timeLeft, score, streak, bestStreak, history } = game;
 
   // Builds a round (festival + 4 shuffled options). Randomness stays out of the reducer.
   const buildRound = useCallback(
@@ -229,6 +270,23 @@ export default function Home() {
     return () => clearInterval(timer);
   }, [gameMode, phase, round]);
 
+  // Answering replaces the buttons, which would drop keyboard focus. Move it to the result
+  // (so screen readers announce it), and back to the question when the next round starts.
+  const questionRef = useRef<HTMLHeadingElement>(null);
+  const optionsRef = useRef<HTMLHeadingElement>(null);
+  const resultRef = useRef<HTMLHeadingElement>(null);
+  const revealRef = useRef<HTMLDivElement>(null);
+  const previousPhase = useRef(phase);
+  useEffect(() => {
+    if (previousPhase.current === phase) return;
+    previousPhase.current = phase;
+    const isRevealed = phase === 'revealed';
+    (isRevealed ? resultRef : questionRef).current?.focus({ preventScroll: true });
+    // Show as much of the result as fits, but never scroll the marked choices out of view.
+    if (isRevealed) revealRef.current?.scrollIntoView({ block: 'nearest' });
+    (isRevealed ? optionsRef : questionRef).current?.scrollIntoView({ block: 'nearest' });
+  }, [phase]);
+
   const getCurrentFestival = (): Festival | undefined =>
     festivals.find((festival) => festival.id === round?.festivalId);
 
@@ -237,11 +295,11 @@ export default function Home() {
   const options = round?.options ?? [];
   const feedback =
     outcome === 'correct'
-      ? `+${pointsAwarded} ${t("points")}`
+      ? `${t("correct")} +${pointsAwarded} ${t("points")}`
       : outcome === 'timeout'
         ? t("timeUp")
         : outcome === 'wrong'
-          ? t("tryAgain")
+          ? t("incorrect")
           : "";
 
   const handleShareScore = async () => {
@@ -369,18 +427,21 @@ export default function Home() {
                     currentFestival={currentFestival}
                     isAnswered={isAnswered}
                     options={options}
+                    guess={guess}
                     handleGuess={handleGuess}
+                    questionRef={questionRef}
+                    optionsRef={optionsRef}
                   />
-                  <AnswerReveal
-                    isAnswered={isAnswered}
-                    isCorrect={isCorrect}
-                    feedback={feedback}
-                    currentFestival={currentFestival}
-                    handleNextFestival={handleNextFestival}
-                    restartGame={restartGame}
-                    handleShareScore={handleShareScore}
-                    score={score}
-                  />
+                  {isAnswered && (
+                    <AnswerReveal
+                      isCorrect={isCorrect}
+                      feedback={feedback}
+                      currentFestival={currentFestival}
+                      handleNextFestival={handleNextFestival}
+                      sectionRef={revealRef}
+                      resultRef={resultRef}
+                    />
+                  )}
                 </div>
               </div>
             </div>

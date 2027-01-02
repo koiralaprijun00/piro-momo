@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { MESSAGES, renderPage, save, saved, stubShare } from './helpers';
 import { STORAGE_KEYS } from '@/lib/storage';
+import { getFestivalsByLocale } from '@/app/data/guess-festival/getFestivals';
 import { initialWordList } from '@/app/guess-the-word/data';
 import FirstsQuiz from '@/components/FirstOfNepalQuiz';
 import GuessTheWord from '@/app/[locale]/guess-the-word/page';
@@ -110,6 +111,55 @@ describe('Guess the Word', () => {
     await userEvent.keyboard('{Enter}');
     await settle(50);
     expect(screen.queryByRole('button', { name: 'Start Learning Session' })).toBeNull();
+  });
+});
+
+describe('Guess the Festival', () => {
+  const all = [...getFestivalsByLocale('en'), ...getFestivalsByLocale('np')];
+  const T = MESSAGES.en.Translations;
+  const choices = () => [...document.querySelectorAll<HTMLElement>('.space-y-2 > *')];
+  const current = () => all.find((f) => screen.queryByRole('heading', { name: f.question }))!;
+  const pick = (right: boolean) => {
+    const festival = current();
+    const button = choices().find((c) => (c.textContent === festival.name) === right)!;
+    const picked = button.textContent!;
+    fireEvent.click(button);
+    return { festival, picked };
+  };
+
+  it('a wrong guess keeps every choice, marks both answers and does not offer a retry', () => {
+    renderPage(<Festival />);
+    const before = choices().map((c) => c.textContent!);
+    const { festival, picked } = pick(false);
+    const after = choices().map((c) => c.textContent!);
+    expect(after).toHaveLength(before.length);
+    before.forEach((name, i) => expect(after[i].startsWith(name)).toBe(true));
+    expect(after.find((c) => c.startsWith(festival.name))).toContain(T.correctAnswer);
+    expect(after.find((c) => c.startsWith(picked))).toContain(T.yourAnswer);
+    expect(screen.queryByText(/try again/i)).toBeNull();
+    expect(document.activeElement?.textContent).toBe(T.incorrect);
+  });
+
+  it('a right guess shows the points, and Next comes after the fact', () => {
+    renderPage(<Festival />);
+    const { festival } = pick(true);
+    expect(document.activeElement?.textContent).toBe(`${T.correct} +1 ${T.points}`);
+    const next = screen.getByRole('button', { name: T.nextFestival });
+    const fact = [...document.querySelectorAll('p')].find((p) => p.textContent === festival.fact)!;
+    expect(fact.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(next);
+    expect(document.activeElement?.textContent).toBe(current().question);
+    expect(choices().every((c) => c.tagName === 'BUTTON')).toBe(true);
+  });
+
+  it("says time's up when the clock runs out, and marks no choice as the player's", () => {
+    vi.useFakeTimers();
+    renderPage(<Festival />);
+    fireEvent.click(screen.getAllByRole('button', { name: MESSAGES.en.Translations.games.guessFestival.Timed })[0]);
+    for (let second = 0; second < 30; second++) act(() => { vi.advanceTimersByTime(1000); });
+    expect(document.activeElement?.textContent).toBe(T.timeUp);
+    expect(screen.queryByText(T.yourAnswer)).toBeNull();
+    expect(screen.getByText(T.correctAnswer)).toBeTruthy();
   });
 });
 

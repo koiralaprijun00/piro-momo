@@ -27,6 +27,8 @@ export interface FestivalState {
   mode: FestivalMode;
   round: Round | null;
   outcome: FestivalOutcome | null;
+  /** The option the player picked; null while asking and when time ran out. */
+  guess: string | null;
   pointsAwarded: number;
   timeLeft: number;
   score: number;
@@ -48,6 +50,7 @@ export const initialFestivalState: FestivalState = {
   mode: 'standard',
   round: null,
   outcome: null,
+  guess: null,
   pointsAwarded: 0,
   timeLeft: TIMED_ROUND_SECONDS,
   score: 0,
@@ -64,6 +67,7 @@ function startRound(state: FestivalState, round: Round): FestivalState {
     phase: 'asking',
     round,
     outcome: null,
+    guess: null,
     pointsAwarded: 0,
     timeLeft: TIMED_ROUND_SECONDS,
   };
@@ -102,7 +106,7 @@ export function festivalReducer(state: FestivalState, event: FestivalEvent): Fes
 
     case 'GUESS':
       if (state.phase !== 'asking' || !state.round) return state;
-      return reveal(state, event.option === event.correctName ? 'correct' : 'wrong');
+      return reveal({ ...state, guess: event.option }, event.option === event.correctName ? 'correct' : 'wrong');
 
     case 'TICK':
       if (state.mode !== 'timed' || state.phase !== 'asking') return state;

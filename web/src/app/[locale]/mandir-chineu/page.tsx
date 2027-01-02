@@ -622,7 +622,7 @@ export default function GuessTempleGame() {
                             <p className="text-sm text-gray-600">
                               {isCorrect
                                 ? t('guessTemple.wellDone', { defaultValue: 'Well done! You got it right!' })
-                                : `${t('incorrect', { defaultValue: 'Incorrect' })}. ${t('guessTemple.correctAnswerWas', { answer: currentTemple.name, defaultValue: 'The correct answer was: {answer}'})}`
+                                : t('guessTemple.correctAnswerWas', { answer: currentTemple.name, defaultValue: 'The correct answer was: {answer}'})
                               }
                             </p>
                           </div>

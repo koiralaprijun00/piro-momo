@@ -185,7 +185,7 @@ export default function QuizSection({
                     role="status"
                     aria-live="polite"
                   >
-                    {isCorrect ? feedback : safeT('nepalGk.incorrectFeedback', 'Incorrect. Try again!')}
+                    {isCorrect ? feedback : safeT('nepalGk.incorrectFeedback', 'Incorrect')}
                   </div>
                 )}
               </div>
